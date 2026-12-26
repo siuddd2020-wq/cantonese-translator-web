@@ -1,26 +1,15 @@
-# 廣東話翻譯器（Web / PWA v2.0 — 支援 Cloudflare Worker 代理）
+# 廣東話翻譯器 Web / PWA v2.1（Cloudflare Worker 安全代理版）
 
-專為 **GitHub Pages** 同 **iPhone / Android「加入主畫面」** 設計嘅安全離線版網頁 App：
+## v2.1 重點升級
+1. **智能模型分流**：文字翻譯預設用 `gemini-3.5-flash-lite`（極速省費）；影相 OCR 與 Gemini 錄音自動切換 `gemini-3.8-flash`（大幅提升辨識率，可於設定自由開關）。
+2. **對話上下文記憶**：對話模式自動附帶最近 3 句紀錄作語境參考，接話更準確自然。
+3. **記住語音模式 ＋ 降噪 ＋ 日本地名防誤判**：自動記憶「系統字幕／Gemini 錄音」等偏好（Android 預設系統字幕），錄音加入回音消除與降噪，並針對日本旅遊地名防誤聽。
+4. **iOS 朗讀解鎖 ＋ 0.75× 慢速播放**：針對 iPhone Safari 預熱語音引擎，並於翻譯、對話、全屏大字畫面加入一鍵慢速朗讀切換。
+5. **影相翻譯一鍵場景**：影完相即可揀「通用翻譯」「🍽️ 餐牌＋過敏原」「💊 藥妝／用法」「🧾 告示／收據」。
+6. **自訂離線常用句（支援 AI 補齊 ＋ 統一備份）**：可自行新增／編輯離線句庫並納入 JSON 匯出／匯入。
+7. **防螢幕休眠（Wake Lock）**：面對面對話與全屏大字模式自動保持螢幕長亮。
+8. **本月累計費用儀表板**：於「⚙️ 設定」即時統計當月 API 呼叫次數與港元估算。
+9. **PWA 新版自動更新提示**：日後推送新版本上 GitHub Pages，手機會自動彈出「立即更新」提示條。
 
-- **零洩漏 API Key**：預設已填好 Cloudflare Worker 代理網址（`https://cantonese-translator-proxy.sakurasiu.workers.dev`），開啟後只需喺「⚙️ 設定」填入你設嘅 `APP_PIN` 即可使用。
-- **真正支援離線 PWA**：附帶 `manifest.webmanifest`、`sw.js` 同專用圖示；透過 GitHub Pages（HTTPS）打開一次後，無網絡一樣開到 App、查晒 150 句離線句庫同 300 條本機快取。
-- **iPhone Safari 完整相容**：自動適配 iOS `audio/mp4` 錄音格式、安全區域（Safe Area）與全屏獨立 App 模式。
-
-## 放上 GitHub Pages（約 2 分鐘）
-
-1. 在 GitHub 建立一個新 Repository（例如 `cantonese-translator-web`，設為 **Public** 即可免費使用 GitHub Pages；由於 API Key 鎖喺 Cloudflare 雲端，網頁原始碼完全不含任何機密）。
-2. 將本 ZIP 解壓後嘅全部 6 個檔案上傳到 Repo 根目錄：
-   - `index.html`
-   - `manifest.webmanifest`
-   - `sw.js`
-   - `icon-192.png`
-   - `icon-512.png`
-   - `apple-touch-icon.png`
-3. 進入 Repo **Settings → Pages** → **Build and deployment / Source** 揀 **Deploy from a branch** → Branch 揀 **`main`**、資料夾揀 **`/ (root)`** → 撳 **Save**。
-4. 等 1–2 分鐘，頁面會顯示網址（例如 `https://<你嘅GitHub用戶名>.github.io/cantonese-translator-web/`）。
-
-## iPhone 加入主畫面（當原生 App 用）
-
-1. 用 **Safari** 打開上面條 GitHub Pages 網址。
-2. 撳底部中間嘅 **分享掣（方格加向上箭嘴）** → 向下捲揀 **「加入主畫面」** → 撳右上角 **「加入」**。
-3. 喺桌面打開新圖示，第一次會彈出「⚙️ 設定」：代理網址已預填好，只需輸入你喺 Cloudflare 設嘅 **存取密碼 PIN**，撳 **「儲存設定」** 即完成！
+## 升級覆蓋方法（GitHub Pages）
+直接將本 ZIP 內的 `index.html` 與 `sw.js`（以及其餘檔案，如初次部署）上傳覆蓋至你的 GitHub Repo 根目錄即可，你原本儲存在手機的 PIN 碼、設定與歷史快取會全部自動保留。

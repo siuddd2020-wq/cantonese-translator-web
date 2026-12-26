@@ -1,7 +1,7 @@
 {
   "name": "廣東話翻譯器",
   "short_name": "廣東話翻譯",
-  "description": "廣東話／國語／普通話／英文／日文 AI 雙向翻譯器（支援離線句庫與快取）",
+  "description": "廣東話／國語／普通話／英文／日文 AI 雙向翻譯器（支援離線句庫、自訂句庫與本機快取）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

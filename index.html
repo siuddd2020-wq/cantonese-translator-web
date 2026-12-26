@@ -46,7 +46,7 @@
         --text: #f8fafc;
         --muted: #94a3b8;
         --primary: #3b82f6;
-        --primary-soft: rgba(59, 130, 246, 0.2);
+        --primary-soft: rgba(59, 130, 246, 0.22);
         --primary-text: #93c5fd;
         --danger: #ef4444;
         --danger-soft: rgba(239, 68, 68, 0.2);
@@ -83,7 +83,7 @@
       background: var(--surface); border-bottom: 1px solid var(--border);
       flex-shrink: 0; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .brand h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
     .pill {
       display: inline-flex; align-items: center; gap: 4px;
@@ -97,6 +97,7 @@
       padding: 6px 11px; border-radius: 999px;
       background: var(--surface-2); color: var(--text);
       border: 1px solid var(--border); font-size: 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
     }
     .btn-settings.warn { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
 
@@ -108,6 +109,18 @@
     .offline-banner.show { display: flex; }
     .offline-banner button {
       background: transparent; border: none; color: inherit; font-weight: 700; cursor: pointer; padding: 2px 6px;
+    }
+
+    /* PWA Update Banner */
+    .update-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 8px 12px 0; padding: 8px 12px; border-radius: 10px;
+      background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; flex-shrink: 0;
+    }
+    .update-bar.show { display: flex; }
+    .update-bar button {
+      background: #fff; color: var(--primary); border: none; border-radius: 8px;
+      padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
     /* Main scroll area */
@@ -148,7 +161,7 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      cursor: pointer; font-family: inherit;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary {
@@ -158,6 +171,11 @@
     .btn-outline { background: transparent; width: 100%; }
     .btn-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-speed-on {
+      background: var(--primary-soft) !important;
+      color: var(--primary-text) !important;
+      border-color: var(--primary) !important;
+    }
 
     /* Media bar */
     .media-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
@@ -170,14 +188,14 @@
     .media-btn.rec { background: var(--danger); color: #fff; border-color: var(--danger); }
 
     .media-preview {
-      margin-top: 9px; padding: 8px 10px; border-radius: 10px;
+      margin-top: 9px; padding: 9px 10px; border-radius: 10px;
       background: var(--surface-2); border: 1px solid var(--border);
     }
     .media-preview img {
-      display: block; max-width: 100%; max-height: 180px; margin: 6px auto 0; border-radius: 8px;
+      display: block; max-width: 100%; max-height: 170px; margin: 7px auto 0; border-radius: 8px;
     }
 
-    /* Collapsible */
+    /* Collapsible & Chips */
     .toggle-bar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 7px 2px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none;
@@ -214,7 +232,7 @@
     .res-trans { font-size: 19px; font-weight: 700; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
     .res-trans.placeholder { font-size: 14px; font-weight: 400; color: var(--muted); }
     .res-note { font-size: 13px; color: var(--primary-text); padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--border); white-space: pre-wrap; }
-    .action-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; margin-top: 10px; }
+    .action-grid { display: grid; grid-template-columns: 1fr auto 1fr 1fr auto; gap: 5px; margin-top: 10px; }
 
     /* Converse dual screen */
     .conv-panel {
@@ -253,17 +271,18 @@
     .side-a .mic-btn { background: #2563eb; }
     .mic-btn.rec { background: #dc2626 !important; }
     .conv-mid {
-      display: flex; align-items: center; gap: 5px;
-      margin: 6px 0; padding: 5px 8px; border-radius: 11px;
+      display: flex; align-items: center; gap: 4px;
+      margin: 6px 0; padding: 5px 7px; border-radius: 11px;
       background: var(--surface); border: 1px solid var(--border); flex-shrink: 0;
     }
-    .conv-status { flex: 1; text-align: center; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .conv-status { flex: 1; text-align: center; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* List items (Phrasebook & Cache) */
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 999px;
       font-size: 11px; font-weight: 600; background: var(--primary-soft); color: var(--primary-text);
     }
+    .badge.custom { background: var(--warn-bg); color: var(--warn-text); }
     .lang-box {
       padding: 6px 8px; border-radius: 8px; margin-top: 5px;
       background: var(--surface-2); border: 1px solid transparent; font-size: 14px;
@@ -271,6 +290,18 @@
     .lang-box.hl { background: var(--primary-soft); border-color: var(--primary); }
     .lang-tag { font-size: 11px; font-weight: 700; color: var(--muted); margin-right: 6px; }
     .muted { color: var(--muted); font-size: 12px; }
+
+    /* Usage Dashboard Card inside Settings */
+    .usage-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 12px;
+    }
+    .usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; }
+    .usage-stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 9px;
+    }
+    .usage-val { font-size: 16px; font-weight: 700; color: var(--primary-text); margin-top: 2px; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -321,7 +352,7 @@
     .big-main { font-weight: 700; line-height: 1.38; word-break: break-word; white-space: pre-wrap; }
     .big-rom { color: #93c5fd; font-size: 17px; margin-top: 12px; }
     .big-src { color: #94a3b8; font-size: 15px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #334155; }
-    .big-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .big-actions { display: grid; grid-template-columns: 1fr auto 1fr 1fr; gap: 7px; margin-top: 14px; }
 
     /* Toast */
     .toast {
@@ -347,6 +378,12 @@
     </div>
     <button id="btnOpenSettings" class="btn-settings">⚙️ 設定</button>
   </header>
+
+  <!-- PWA New Version Update Bar -->
+  <div id="pwaUpdateBar" class="update-bar">
+    <span>🚀 發現新版本，點擊立即更新</span>
+    <button id="btnApplyUpdate">立即更新</button>
+  </div>
 
   <div id="offlineBanner" class="offline-banner">
     <span>目前離線，可使用句庫同本機快取。</span>
@@ -382,11 +419,17 @@
         <input id="fileGallery" type="file" accept="image/*" class="hidden" />
         <input id="fileAudio" type="file" accept="audio/*" class="hidden" />
 
-        <!-- Media previews -->
+        <!-- Media previews + Photo OCR Scene Presets -->
         <div id="imgPreviewBox" class="media-preview hidden">
           <div class="row-between">
             <span id="imgMeta" class="muted"></span>
             <button id="btnClearImg" class="btn btn-sm btn-danger">移除</button>
+          </div>
+          <div class="chips" id="photoSceneChips" style="margin-top:6px;">
+            <button type="button" class="chip active" data-scene="general">通用翻譯</button>
+            <button type="button" class="chip" data-scene="menu">🍽️ 餐牌＋過敏原</button>
+            <button type="button" class="chip" data-scene="pharma">💊 藥妝／用法</button>
+            <button type="button" class="chip" data-scene="notice">🧾 告示／收據</button>
           </div>
           <img id="imgPreview" alt="預覽圖片" />
         </div>
@@ -435,6 +478,7 @@
         </div>
         <div class="action-grid">
           <button id="btnSpeak" class="btn btn-sm" disabled>🔊 朗讀</button>
+          <button id="btnSpeedMain" class="btn btn-sm" title="切換正常／慢速朗讀">1×</button>
           <button id="btnBig" class="btn btn-sm" disabled>🖥️ 大字</button>
           <button id="btnCopy" class="btn btn-sm" disabled>📋 複製</button>
           <button id="btnClearAll" class="icon-btn" title="清除">🧹</button>
@@ -476,23 +520,26 @@
 
       <!-- Middle Bar -->
       <div class="conv-mid">
-        <button id="btnFlipB" class="chip" style="padding:4px 8px;">180°</button>
-        <button id="btnConvSwap" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="對調語言">⇅</button>
-        <button id="btnConvMute" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="靜音">🔇</button>
+        <button id="btnFlipB" class="chip" style="padding:4px 7px;">180°</button>
+        <button id="btnConvSwap" class="icon-btn" style="width:29px;height:29px;font-size:13px;" title="對調語言">⇅</button>
+        <button id="btnSpeedConv" class="chip" style="padding:4px 7px;" title="切換朗讀速度">1×</button>
+        <button id="btnConvMute" class="icon-btn" style="width:29px;height:29px;font-size:13px;" title="靜音">🔇</button>
         <div id="convStatus" class="conv-status">待命中</div>
-        <button id="btnConvOpts" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="對話選項">🎛️</button>
-        <button id="btnConvLog" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="對話紀錄">🕘</button>
+        <button id="btnConvOpts" class="icon-btn" style="width:29px;height:29px;font-size:13px;" title="對話選項">🎛️</button>
+        <button id="btnConvLog" class="icon-btn" style="width:29px;height:29px;font-size:13px;" title="對話紀錄">🕘</button>
       </div>
 
       <!-- Collapsible Conv Options -->
       <div id="convOptsBox" class="card hidden" style="padding:9px 10px;margin-bottom:6px;flex-shrink:0;">
         <div class="chips" style="margin-top:0;">
-          <button id="modeGeminiAudio" class="chip active">Gemini 錄音（最準）</button>
-          <button id="modeWebSpeech" class="chip">系統字幕（省費）</button>
+          <button id="modeGeminiAudio" class="chip">Gemini 錄音（高質）</button>
+          <button id="modeWebSpeech" class="chip">系統字幕（省費＋準）</button>
         </div>
         <div class="chips">
           <button id="chipAutoSpeak" class="chip active">自動朗讀</button>
           <button id="chipConvPron" class="chip active">粵拼／日文讀音</button>
+          <button id="chipConvContext" class="chip active">🧠 上下文記憶</button>
+          <button id="chipWakeLock" class="chip active">☀️ 防休眠</button>
         </div>
       </div>
       <div id="convNotice" class="status-box warn" style="margin:0 0 6px;flex-shrink:0;"></div>
@@ -532,8 +579,9 @@
 
     <!-- TAB 3: PHRASEBOOK -->
     <section id="tab-phrasebook" class="tab-pane">
-      <div style="margin-bottom:8px;">
-        <input id="phraseSearch" type="text" placeholder="搜尋常用句（例：廁所、bb車、花生、退稅）" />
+      <div class="row" style="margin-bottom:8px;">
+        <input id="phraseSearch" type="text" class="grow" placeholder="搜尋常用句（例：廁所、bb車、花生、退稅）" />
+        <button id="btnAddPhrase" class="btn btn-sm" style="background:var(--primary);color:#fff;border-color:var(--primary);padding:9px 11px;">＋ 自訂</button>
       </div>
       <div id="phraseCats" class="h-scroll" style="margin-bottom:6px;"></div>
       <div id="phraseMeta" class="muted" style="margin-bottom:8px;"></div>
@@ -557,8 +605,8 @@
       <div class="row-between" style="margin-bottom:8px;">
         <span id="cacheMeta" class="muted"></span>
         <div class="row" style="gap:4px;">
-          <button id="btnExportCache" class="btn btn-sm">匯出</button>
-          <button id="btnImportCache" class="btn btn-sm">匯入</button>
+          <button id="btnExportCache" class="btn btn-sm" title="匯出快取及自訂句庫">匯出</button>
+          <button id="btnImportCache" class="btn btn-sm" title="匯入快取及自訂句庫">匯入</button>
           <button id="btnClearUnpinned" class="btn btn-sm btn-danger">清未收藏</button>
         </div>
       </div>
@@ -590,8 +638,27 @@
 <div id="settingsModal" class="modal-backdrop">
   <div class="sheet">
     <div class="row-between" style="margin-bottom:12px;">
-      <strong style="font-size:16px;">⚙️ 連線與模型設定</strong>
+      <strong style="font-size:16px;">⚙️ 連線、模型與用量</strong>
       <button id="btnCloseSettings" class="btn btn-sm">取消</button>
+    </div>
+
+    <!-- Monthly Usage Dashboard -->
+    <div class="usage-card">
+      <div class="row-between">
+        <strong id="usageMonthTitle" style="font-size:13px;">📊 本月用量估算</strong>
+        <button id="btnResetUsage" type="button" class="btn btn-sm btn-danger" style="padding:3px 8px;">歸零</button>
+      </div>
+      <div class="usage-grid">
+        <div class="usage-stat">
+          <div class="muted">本月累計估算</div>
+          <div id="usageHkdVal" class="usage-val">HK$0.000</div>
+        </div>
+        <div class="usage-stat">
+          <div class="muted">API 呼叫次數</div>
+          <div id="usageCntVal" class="usage-val">0 次</div>
+        </div>
+      </div>
+      <div id="usageSubVal" class="muted" style="margin-top:6px;">文字 0 次 · 圖片／音訊 0 次（快取與離線句庫不計費）</div>
     </div>
 
     <div class="field">
@@ -613,7 +680,7 @@
         <input id="setProxyPin" type="password" placeholder="輸入你設定嘅 PIN 碼" />
       </div>
       <div class="row" style="margin-bottom:12px;">
-        <button id="btnTestProxy" class="btn btn-sm">🔍 測試代理連線 (/health)</button>
+        <button id="btnTestProxy" type="button" class="btn btn-sm">🔍 測試代理 (/health)</button>
         <span id="proxyTestMsg" class="muted"></span>
       </div>
     </div>
@@ -636,7 +703,7 @@
     </div>
 
     <div class="field">
-      <label>模型名稱</label>
+      <label>文字翻譯模型（日常快速省費）</label>
       <input id="setModelId" type="text" />
       <div class="chips" id="modelPresets">
         <button type="button" class="chip" data-model="gemini-3.5-flash-lite">3.5 Flash-Lite（極速）</button>
@@ -645,7 +712,69 @@
       </div>
     </div>
 
+    <div class="field" style="padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
+      <div class="row-between">
+        <strong style="font-size:13px;">⚡ 智能模型分流</strong>
+        <button type="button" id="chipSmartRouting" class="chip active">已開啟</button>
+      </div>
+      <div class="muted" style="margin-top:4px;">文字用上方輕量模型；影相 OCR 同 Gemini 錄音自動切換下方高質模型，減少誤聽地名。</div>
+      <div id="mediaModelBox" style="margin-top:8px;">
+        <label>影相／錄音專用模型</label>
+        <input id="setMediaModelId" type="text" />
+        <div class="chips" id="mediaModelPresets">
+          <button type="button" class="chip" data-mmodel="gemini-3.8-flash">3.8 Flash（推薦）</button>
+          <button type="button" class="chip" data-mmodel="gemini-3.5-flash">3.5 Flash</button>
+          <button type="button" class="chip" data-mmodel="gemini-4-hydrogen">4 Hydrogen</button>
+        </div>
+      </div>
+    </div>
+
     <button id="btnSaveSettings" class="btn btn-primary" style="margin-top:6px;">儲存設定</button>
+
+    <div class="row-between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <span class="muted">Web / PWA 版本：v2.1</span>
+      <button type="button" id="btnCheckUpdate" class="btn btn-sm">🔄 檢查更新</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Custom Phrase Modal -->
+<div id="phraseModal" class="modal-backdrop">
+  <div class="sheet">
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong id="phraseModalTitle" style="font-size:16px;">⭐ 新增離線常用句</strong>
+      <button id="btnClosePhraseModal" class="btn btn-sm">取消</button>
+    </div>
+
+    <div class="field">
+      <label>廣東話（必填，例如：我住喺奈良日航酒店）</label>
+      <div class="row">
+        <input id="cpYue" type="text" class="grow" placeholder="輸入廣東話常用句…" />
+        <button type="button" id="btnAiFillPhrase" class="btn btn-sm" style="background:var(--primary-soft);color:var(--primary-text);border-color:var(--primary);">✨ AI 補齊</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>國語／普通話（選填）</label>
+      <input id="cpZh" type="text" placeholder="書面語或國語對照" />
+    </div>
+    <div class="field">
+      <label>英文（選填）</label>
+      <input id="cpEn" type="text" placeholder="English translation" />
+    </div>
+    <div class="field">
+      <label>日文（選填）</label>
+      <input id="cpJa" type="text" placeholder="日本語訳" />
+    </div>
+    <div class="field">
+      <label>日文讀音／羅馬音（選填）</label>
+      <input id="cpJaR" type="text" placeholder="Romaji / 假名" />
+    </div>
+    <div class="field">
+      <label>搜尋關鍵字標籤（選填，用空格分隔）</label>
+      <input id="cpTags" type="text" placeholder="例：酒店 地址 奈良" />
+    </div>
+
+    <button id="btnSaveCustomPhrase" class="btn btn-primary">儲存至離線句庫</button>
   </div>
 </div>
 
@@ -658,6 +787,7 @@
   </div>
   <div class="big-actions">
     <button id="btnBigSpeak" class="btn">🔊 朗讀</button>
+    <button id="btnSpeedBig" class="btn">1×</button>
     <button id="btnBigFlip" class="btn">🔄 180°</button>
     <button id="btnBigClose" class="btn" style="background:#ef4444;color:#fff;border-color:#ef4444;">✕ 關閉</button>
   </div>
@@ -670,21 +800,30 @@
   'use strict';
 
   // ===== 1. DATA & CONSTANTS =====
+  const APP_VERSION = '2.1';
   const DEFAULT_PROXY_URL = 'https://cantonese-translator-proxy.sakurasiu.workers.dev';
   const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+  const DEFAULT_MEDIA_MODEL = 'gemini-3.8-flash';
   const DEFAULT_PROJECT = 'cantonese-translator-518807';
   const DEFAULT_LOCATION = 'global';
   const MAX_CACHE = 300;
   const USD_TO_HKD = 7.8;
 
   const MODEL_PRICING = {
-    'gemini-3.5-flash-lite': { inRate: 0.30, audioIn: 0.30, outRate: 2.50 },
-    'gemini-3.1-flash-lite': { inRate: 0.25, audioIn: 0.50, outRate: 1.50 },
-    'gemini-3.8-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75 },
-    'gemini-3.7-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75 },
-    'gemini-3.6-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75 },
-    'gemini-4-hydrogen':     { inRate: 1.50, audioIn: 1.50, outRate: 7.50 },
-    'gemini-3.5-flash':      { inRate: 1.50, audioIn: 1.50, outRate: 9.00 }
+    'gemini-3.5-flash-lite': { inRate: 0.30, audioIn: 0.30, outRate: 2.50, tag: '3.5FL' },
+    'gemini-3.1-flash-lite': { inRate: 0.25, audioIn: 0.50, outRate: 1.50, tag: '3.1FL' },
+    'gemini-3.8-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75, tag: '3.8F' },
+    'gemini-3.7-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75, tag: '3.7F' },
+    'gemini-3.6-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75, tag: '3.6F' },
+    'gemini-4-hydrogen':     { inRate: 1.50, audioIn: 1.50, outRate: 7.50, tag: '4H' },
+    'gemini-3.5-flash':      { inRate: 1.50, audioIn: 1.50, outRate: 9.00, tag: '3.5F' }
+  };
+
+  const PHOTO_SCENES = {
+    general: { label: '通用翻譯', rule: '' },
+    menu:    { label: '餐牌＋過敏原', rule: '場景為餐廳餐牌：請逐項清晰列出菜式翻譯與價錢（如有），並額外特別標註常見過敏原或忌口（如花生、堅果、蝦蟹貝類、蛋奶、小麥、牛肉、豬肉、生食或酒精）。' },
+    pharma:  { label: '藥妝／用法', rule: '場景為藥品、保健品或護膚品包裝：請重點翻譯產品用途、主要成份、建議用量／使用方法，以及年齡限制、孕婦或兒童禁忌等注意事項。' },
+    notice:  { label: '告示／收據', rule: '場景為告示牌、交通指示或購物收據：請簡明條列重點規則、營業時間、費用、退稅或收據細項與總金額。' }
   };
 
   const LANGS = {
@@ -702,11 +841,18 @@
     casual:  { label:'輕鬆', rule:'輕鬆、貼地，適合朋友或家人之間對話。' }
   };
 
-  const PHRASE_CATEGORIES = [{"id": "all", "label": "全部"}, {"id": "basic", "label": "基本禮貌"}, {"id": "transport", "label": "交通問路"}, {"id": "food", "label": "餐飲點餐"}, {"id": "allergy", "label": "飲食禁忌"}, {"id": "hotel", "label": "酒店住宿"}, {"id": "shopping", "label": "購物退稅"}, {"id": "medical", "label": "醫療藥房"}, {"id": "emergency", "label": "緊急求助"}];
-  const OFFLINE_PHRASES = [{"cat": "basic", "yue": "唔該／請問", "zh": "請問／麻煩你", "en": "Excuse me", "ja": "すみません", "jaR": "Sumimasen", "tags": "你好 請問 打擾"}, {"cat": "basic", "yue": "唔該晒／多謝", "zh": "謝謝你", "en": "Thank you very much", "ja": "ありがとうございます", "jaR": "Arigatou gozaimasu", "tags": "多謝 感謝 thx thanks"}, {"cat": "basic", "yue": "唔好意思", "zh": "不好意思／對不起", "en": "I'm sorry / Excuse me", "ja": "すみません／ごめんなさい", "jaR": "Sumimasen / Gomen nasai", "tags": "道歉 sorry 唔好意思"}, {"cat": "basic", "yue": "早晨", "zh": "早安", "en": "Good morning", "ja": "おはようございます", "jaR": "Ohayou gozaimasu", "tags": "morning 早"}, {"cat": "basic", "yue": "午安／你好", "zh": "你好", "en": "Hello", "ja": "こんにちは", "jaR": "Konnichiwa", "tags": "hi hello"}, {"cat": "basic", "yue": "晚安／早唞", "zh": "晚安", "en": "Good night", "ja": "おやすみなさい", "jaR": "Oyasumi nasai", "tags": "night 拜拜"}, {"cat": "basic", "yue": "麻煩你", "zh": "拜託你／請", "en": "Please", "ja": "お願いします", "jaR": "Onegai shimasu", "tags": "please 唔該"}, {"cat": "basic", "yue": "冇問題／OK", "zh": "沒問題／好的", "en": "No problem / Okay", "ja": "大丈夫です", "jaR": "Daijoubu desu", "tags": "ok fine 可以 得"}, {"cat": "basic", "yue": "唔需要／唔該晒", "zh": "不用了，謝謝", "en": "No, thank you", "ja": "いいえ、結構です", "jaR": "Iie, kekkou desu", "tags": "唔使 唔要 no"}, {"cat": "basic", "yue": "我唔識講日文", "zh": "我不會說日語", "en": "I don't speak Japanese", "ja": "日本語が話せません", "jaR": "Nihongo ga hanasemasen", "tags": "語言 溝通 language"}, {"cat": "basic", "yue": "你識唔識講英文？", "zh": "你會說英語嗎？", "en": "Do you speak English?", "ja": "英語は話せますか？", "jaR": "Eigo wa hanasemasu ka?", "tags": "english 英文"}, {"cat": "basic", "yue": "唔好意思，可唔可以講慢啲？", "zh": "請說慢一點可以嗎？", "en": "Could you speak more slowly, please?", "ja": "もう少しゆっくり話していただけますか？", "jaR": "Mou sukoshi yukkuri hanashite itadakemasu ka?", "tags": "慢啲 slow 聽唔明"}, {"cat": "basic", "yue": "可唔可以寫低？", "zh": "可以寫下來嗎？", "en": "Could you write it down?", "ja": "書いていただけますか？", "jaR": "Kaite itadakemasu ka?", "tags": "write 寫"}, {"cat": "basic", "yue": "我唔明", "zh": "我不明白", "en": "I don't understand", "ja": "わかりません", "jaR": "Wakarimasen", "tags": "聽唔明 confused"}, {"cat": "basic", "yue": "請再講多次", "zh": "請再說一次", "en": "Could you repeat that, please?", "ja": "もう一度お願いします", "jaR": "Mou ichido onegai shimasu", "tags": "repeat 再講"}, {"cat": "basic", "yue": "廁所喺邊？", "zh": "洗手間在哪裡？", "en": "Where is the restroom?", "ja": "トイレはどこですか？", "jaR": "Toire wa doko desu ka?", "tags": "wc bathroom toilet 洗手間"}, {"cat": "basic", "yue": "有冇育嬰室／換片位？", "zh": "有育嬰室／換尿布台嗎？", "en": "Is there a nursing room / diaper-changing table?", "ja": "授乳室やおむつ替え台はありますか？", "jaR": "Junyuushitsu ya omutsugaedai wa arimasu ka?", "tags": "bb 嬰兒 換片 baby diaper"}, {"cat": "basic", "yue": "呢度有冇免費 Wi-Fi？", "zh": "這裡有免費 Wi-Fi 嗎？", "en": "Is there free Wi-Fi here?", "ja": "ここに無料Wi-Fiはありますか？", "jaR": "Koko ni muryou Wi-Fi wa arimasu ka?", "tags": "wifi internet 上網"}, {"cat": "basic", "yue": "唔該，可唔可以喺呢度影相？", "zh": "請問這裡可以拍照嗎？", "en": "May I take a photo here?", "ja": "ここで写真を撮ってもいいですか？", "jaR": "Koko de shashin wo tottemo ii desu ka?", "tags": "photo camera 影相 拍照"}, {"cat": "basic", "yue": "唔該幫我哋影張相得唔得？", "zh": "可以幫我們拍張照嗎？", "en": "Could you take a photo for us?", "ja": "写真を撮っていただけますか？", "jaR": "Shashin wo totte itadakemasu ka?", "tags": "影合照 photo help"}, {"cat": "transport", "yue": "呢個站／呢度喺邊？", "zh": "這個車站／這裡在哪裡？", "en": "Where is this station / place?", "ja": "この駅／場所はどこですか？", "jaR": "Kono eki / basho wa doko desu ka?", "tags": "station map 地圖 位置"}, {"cat": "transport", "yue": "最近嘅地鐵／火車站喺邊？", "zh": "最近的地鐵／火車站在哪裡？", "en": "Where is the nearest train station?", "ja": "一番近い駅はどこですか？", "jaR": "Ichiban chikai eki wa doko desu ka?", "tags": "地鐵 鐵路 jr subway mtr"}, {"cat": "transport", "yue": "點樣去呢度？", "zh": "怎麼去這裡？", "en": "How do I get here?", "ja": "ここへはどう行けばいいですか？", "jaR": "Koko e wa dou ikeba ii desu ka?", "tags": "route directions 路線 點去"}, {"cat": "transport", "yue": "呢架車去唔去機場？", "zh": "這班車去機場嗎？", "en": "Does this train/bus go to the airport?", "ja": "これは空港に行きますか？", "jaR": "Kore wa kuukou ni ikimasu ka?", "tags": "airport 機場 巴士 火車"}, {"cat": "transport", "yue": "應該喺邊個月台上車？", "zh": "應該在哪個月台上車？", "en": "Which platform should I take?", "ja": "何番線に乗ればいいですか？", "jaR": "Nanbansen ni noreba ii desu ka?", "tags": "platform 月台 號線"}, {"cat": "transport", "yue": "邊個出口最近？", "zh": "哪個出口最近？", "en": "Which exit is the closest?", "ja": "どの出口が一番近いですか？", "jaR": "Dono deguchi ga ichiban chikai desu ka?", "tags": "exit 出口"}, {"cat": "transport", "yue": "有冇升降機／𨋢？（我有 BB 車／行李）", "zh": "請問有電梯嗎？（我有嬰兒車／行李）", "en": "Is there an elevator? (I have a stroller / luggage)", "ja": "エレベーターはありますか？（ベビーカー／荷物があります）", "jaR": "Erebeetaa wa arimasu ka? (Bebiikaa / nimotsu ga arimasu)", "tags": "elevator lift 𨋢 電梯 bb車 stroller"}, {"cat": "transport", "yue": "要唔要轉車？", "zh": "需要轉車嗎？", "en": "Do I need to transfer?", "ja": "乗り換えが必要ですか？", "jaR": "Norikae ga hitsuyou desu ka?", "tags": "transfer 轉車 轉乘"}, {"cat": "transport", "yue": "呢架係急行定各停？", "zh": "這班是快速還是各站停車？", "en": "Is this an express or local train?", "ja": "これは急行ですか、各駅停車ですか？", "jaR": "Kore wa kyuukou desu ka, kakueki teisha desu ka?", "tags": "express local 快速 普通"}, {"cat": "transport", "yue": "車程大概要幾耐？", "zh": "車程大約要多久？", "en": "How long does it take?", "ja": "どれくらい時間がかかりますか？", "jaR": "Dore kurai jikan ga kakarimasu ka?", "tags": "time duration 幾耐"}, {"cat": "transport", "yue": "尾班車幾點開？", "zh": "末班車幾點開？", "en": "What time is the last train/bus?", "ja": "終電／最終バスは何時ですか？", "jaR": "Shuuden / saishuu basu wa nanji desu ka?", "tags": "last train 尾班車"}, {"cat": "transport", "yue": "呢架車可唔可以拍交通卡？", "zh": "這班車可以用交通卡嗎？", "en": "Can I use an IC transit card here?", "ja": "ICカードは使えますか？", "jaR": "IC kaado wa tsukaemasu ka?", "tags": "suica pasmo icoca octopus 八達通 交通卡"}, {"cat": "transport", "yue": "我要喺邊度幫交通卡增值？", "zh": "在哪裡可以為交通卡加值？", "en": "Where can I top up my transit card?", "ja": "ICカードのチャージはどこでできますか？", "jaR": "IC kaado no chaaji wa doko de dekimasu ka?", "tags": "top up charge 增值 加值"}, {"cat": "transport", "yue": "唔該，我要兩大一小車飛", "zh": "請問買兩張成人票和一張兒童票", "en": "Two adult tickets and one child ticket, please", "ja": "大人2枚と子供1枚お願いします", "jaR": "Otona ni-mai to kodomo ichi-mai onegai shimasu", "tags": "ticket 車飛 票 買飛"}, {"cat": "transport", "yue": "呢度可唔可以搭的士？", "zh": "這裡可以搭計程車嗎？", "en": "Where can I catch a taxi?", "ja": "タクシー乗り場はどこですか？", "jaR": "Takushii noriba wa doko desu ka?", "tags": "taxi 的士 計程車"}, {"cat": "transport", "yue": "唔該載我去呢個地址", "zh": "請載我到這個地址", "en": "Please take me to this address", "ja": "この住所までお願いします", "jaR": "Kono juusho made onegai shimasu", "tags": "address 地址 司機"}, {"cat": "transport", "yue": "唔該喺呢度停低就得", "zh": "請在這裡停車", "en": "Please stop here", "ja": "ここで止めてください", "jaR": "Koko de tomete kudasai", "tags": "stop 停車 落車"}, {"cat": "transport", "yue": "呢個位係咪對號入座？", "zh": "這個座位是劃位的嗎？", "en": "Is this a reserved seat?", "ja": "ここは指定席ですか？", "jaR": "Koko wa shiteiseki desu ka?", "tags": "seat 座位 指定席 自由席"}, {"cat": "transport", "yue": "行路要幾耐？", "zh": "走路要多久？", "en": "How long does it take on foot?", "ja": "歩いてどのくらいかかりますか？", "jaR": "Aruite dono kurai kakarimasu ka?", "tags": "walk 行路 步行"}, {"cat": "transport", "yue": "直行、轉左、轉右", "zh": "直走、左轉、右轉", "en": "Go straight, turn left, turn right", "ja": "まっすぐ、左に曲がる、右に曲がる", "jaR": "Massugu, hidari ni magaru, migi ni magaru", "tags": "direction 左右 直行"}, {"cat": "transport", "yue": "我搭錯咗車", "zh": "我搭錯車了", "en": "I got on the wrong train/bus", "ja": "電車／バスを乗り間違えました", "jaR": "Densha / basu wo norimachigaemashita", "tags": "wrong 搭錯 迷路"}, {"cat": "transport", "yue": "機場巴士站喺邊度？", "zh": "機場巴士站在哪裡？", "en": "Where is the airport bus stop?", "ja": "空港バス乗り場はどこですか？", "jaR": "Kuukou basu noriba wa doko desu ka?", "tags": "bus 機場 巴士"}, {"cat": "food", "yue": "唔該，兩位有冇位？", "zh": "請問兩位有空位嗎？", "en": "A table for two, please", "ja": "2人ですが、席はありますか？", "jaR": "Futari desu ga, seki wa arimasu ka?", "tags": "位 訂座 兩人 table"}, {"cat": "food", "yue": "唔該，兩大兩細有冇位？", "zh": "請問兩位大人兩位小孩有位嗎？", "en": "A table for two adults and two children, please", "ja": "大人2人と子供2人ですが、席はありますか？", "jaR": "Otona futari to kodomo futari desu ga, seki wa arimasu ka?", "tags": "位 訂座 四人 家庭 family table"}, {"cat": "food", "yue": "唔該，要唔要排隊等位？", "zh": "請問需要排隊嗎？", "en": "Do I need to wait in line?", "ja": "並んで待つ必要がありますか？", "jaR": "Narande matsu hitsuyou ga arimasu ka?", "tags": "queue wait 排隊 等位"}, {"cat": "food", "yue": "有冇英文／中文餐牌？", "zh": "有英文或中文菜單嗎？", "en": "Do you have an English or Chinese menu?", "ja": "英語または中国語のメニューはありますか？", "jaR": "Eigo matawa chuugokugo no menyuu wa arimasu ka?", "tags": "menu 餐牌 菜單"}, {"cat": "food", "yue": "有冇 BB 櫈／兒童餐具？", "zh": "有兒童椅或兒童餐具嗎？", "en": "Do you have a high chair / kids' utensils?", "ja": "子供用の椅子や食器はありますか？", "jaR": "Kodomo-you no isu ya shokki wa arimasu ka?", "tags": "bb 櫈 兒童 high chair 餐具"}, {"cat": "food", "yue": "呢度有咩招牌菜／推介？", "zh": "這裡有什麼推薦菜？", "en": "What do you recommend?", "ja": "おすすめは何ですか？", "jaR": "Osusume wa nan desu ka?", "tags": "recommend 推介 招牌"}, {"cat": "food", "yue": "我哋準備好落單啦", "zh": "我們可以點餐了", "en": "We're ready to order", "ja": "注文をお願いします", "jaR": "Chuumon wo onegai shimasu", "tags": "order 落單 點餐"}, {"cat": "food", "yue": "唔該，我要呢個一個", "zh": "麻煩給我一份這個", "en": "I'd like one of this, please", "ja": "これを一つお願いします", "jaR": "Kore wo hitotsu onegai shimasu", "tags": "this 呢個 一份"}, {"cat": "food", "yue": "唔該畀杯水我（唔要冰）", "zh": "請給我一杯水（不要冰）", "en": "Water, please (no ice)", "ja": "お水をください（氷なしで）", "jaR": "Omizu wo kudasai (koori nashi de)", "tags": "water ice 水 冰 去冰"}, {"cat": "food", "yue": "唔該加多隻碗／叉／匙羹", "zh": "請多給一個碗／叉子／湯匙", "en": "Could I have an extra bowl / fork / spoon?", "ja": "取り皿／フォーク／スプーンをもう一つください", "jaR": "Torizara / fooku / supuun wo mou hitotsu kudasai", "tags": "bowl fork spoon 碗 叉 匙"}, {"cat": "food", "yue": "堂食定外賣？我哋想外賣", "zh": "我們想要外帶", "en": "Takeout / To go, please", "ja": "テイクアウトでお願いします", "jaR": "Teikuauto de onegai shimasu", "tags": "takeout 外賣 外帶"}, {"cat": "food", "yue": "唔該，我想加少少飯／飲品", "zh": "請問可以加點白飯／飲料嗎？", "en": "Can I order extra rice / another drink?", "ja": "ご飯のおかわり／飲み物を追加できますか？", "jaR": "Gohan no okawari / nomimono wo tsuika dekimasu ka?", "tags": "refill add 加飯 加單"}, {"cat": "food", "yue": "我哋可唔可以坐卡位／闊少少？", "zh": "可以坐沙發位或寬敞一點嗎？", "en": "Could we sit in a booth / spacious table?", "ja": "ボックス席や広めの席に座れますか？", "jaR": "Bokkusu-seki ya hirome no seki ni suwaremasu ka?", "tags": "booth 座位 闊"}, {"cat": "food", "yue": "唔該埋單", "zh": "請問結帳", "en": "The bill / check, please", "ja": "お会計をお願いします", "jaR": "Okaikei wo onegai shimasu", "tags": "bill check 埋單 結帳"}, {"cat": "food", "yue": "可唔可以分開埋單？", "zh": "可以分開結帳嗎？", "en": "Can we pay separately?", "ja": "別々に会計できますか？", "jaR": "Betsubetsu ni kaikei dekimasu ka?", "tags": "split separate 分開"}, {"cat": "food", "yue": "好好食，多謝晒！", "zh": "很好吃，謝謝！", "en": "It was delicious, thank you!", "ja": "とても美味しかったです、ごちそうさまでした！", "jaR": "Totemo oishikatta desu, gochisousama deshita!", "tags": "delicious 好食 美味"}, {"cat": "food", "yue": "呢個菜上咗未？我哋等咗一陣", "zh": "請問這道菜還沒上嗎？", "en": "Has this dish been served yet? We've waited a while", "ja": "この料理はまだですか？少し待っています", "jaR": "Kono ryouri wa mada desu ka? Sukoshi matte imasu", "tags": "missing slow 漏單 催單"}, {"cat": "food", "yue": "唔該，可唔可以幫我熱返啲食物？", "zh": "可以幫我加熱這份食物嗎？", "en": "Could you warm this up for me?", "ja": "これを温めていただけますか？", "jaR": "Kore wo atatamete itadakemasu ka?", "tags": "microwave heat 加熱 翻熱"}, {"cat": "food", "yue": "有冇熱水？（沖奶／飲用）", "zh": "請問有熱水嗎？", "en": "Do you have hot water?", "ja": "お湯はありますか？", "jaR": "Oyu wa arimasu ka?", "tags": "hot water 熱水 沖奶 bb"}, {"cat": "food", "yue": "呢杯飲品少甜得唔得？", "zh": "這杯飲料可以少糖嗎？", "en": "Can I have this less sweet?", "ja": "甘さ控えめにできますか？", "jaR": "Amasa hikaeme ni dekimasu ka?", "tags": "sugar less sweet 少甜 走甜"}, {"cat": "food", "yue": "呢個份量夠唔夠兩個人食？", "zh": "這個份量夠兩個人吃嗎？", "en": "Is this portion enough for two people?", "ja": "これは2人分の量ですか？", "jaR": "Kore wa futari-bun no ryou desu ka?", "tags": "portion size 份量"}, {"cat": "food", "yue": "有無最低消費／座位費？", "zh": "請問有低消或座位費嗎？", "en": "Is there a minimum charge or seating fee?", "ja": "最低注文金額やお通し代はありますか？", "jaR": "Saitei chuumon kingaku ya otooshidai wa arimasu ka?", "tags": "cover charge 低消 服務費"}, {"cat": "food", "yue": "呢度可唔可以自己斟茶？", "zh": "這裡可以自助倒茶嗎？", "en": "Is tea self-service here?", "ja": "お茶はセルフサービスですか？", "jaR": "Ocha wa serufu saabisu desu ka?", "tags": "tea self-service 茶"}, {"cat": "allergy", "yue": "我對花生／堅果有敏感", "zh": "我對花生／堅果過敏", "en": "I am allergic to peanuts / tree nuts", "ja": "ピーナッツ／ナッツアレルギーがあります", "jaR": "Piinattsu / nattsu arerugii ga arimasu", "tags": "allergy peanut nut 花生 堅果 過敏"}, {"cat": "allergy", "yue": "我對蝦蟹貝類海鮮敏感", "zh": "我對甲殼類海鮮過敏", "en": "I am allergic to shellfish", "ja": "甲殻類（えび・かに）アレルギーがあります", "jaR": "Koukakurui (ebi, kani) arerugii ga arimasu", "tags": "shellfish shrimp crab 蝦 蟹 海鮮 敏感"}, {"cat": "allergy", "yue": "呢樣食物有冇雞蛋／奶類？", "zh": "這道菜含雞蛋或乳製品嗎？", "en": "Does this contain eggs or dairy?", "ja": "これに卵や乳製品は入っていますか？", "jaR": "Kore ni tamago ya nyuuseihin wa haitte imasu ka?", "tags": "egg dairy milk 蛋 奶 乳製品"}, {"cat": "allergy", "yue": "唔要辣／可唔可以完全唔辣？", "zh": "可以做完全不辣嗎？", "en": "Can you make this not spicy at all?", "ja": "全く辛くないようにできますか？", "jaR": "Mattaku karakunai you ni dekimasu ka?", "tags": "spicy 辣 走辣 小朋友"}, {"cat": "allergy", "yue": "唔要芫茜／蔥", "zh": "不要香菜／蔥", "en": "No cilantro / no green onions, please", "ja": "パクチー／ネギ抜きでお願いします", "jaR": "Pakuchii / negi nuki de onegai shimasu", "tags": "coriander onion 芫茜 蔥 走青"}, {"cat": "allergy", "yue": "唔食豬肉", "zh": "不吃豬肉", "en": "I don't eat pork", "ja": "豚肉は食べられません", "jaR": "Butaniku wa taberaremasen", "tags": "pork halal 豬肉"}, {"cat": "allergy", "yue": "唔食牛肉", "zh": "不吃牛肉", "en": "I don't eat beef", "ja": "牛肉は食べられません", "jaR": "Gyuuniku wa taberaremasen", "tags": "beef 牛肉"}, {"cat": "allergy", "yue": "呢個湯底有冇肉／海鮮？", "zh": "這個湯底含肉類或海鮮嗎？", "en": "Does this broth contain meat or seafood?", "ja": "この出汁に肉や魚介は使っていますか？", "jaR": "Kono dashi ni niku ya gyokai wa tsukatte imasu ka?", "tags": "dashi broth 湯底 素"}, {"cat": "allergy", "yue": "我係食素嘅（唔食肉同魚）", "zh": "我是素食者（不吃肉和魚）", "en": "I am vegetarian (no meat or fish)", "ja": "ベジタリアンです（肉と魚は食べません）", "jaR": "Bejitarian desu (niku to sakana wa tabemasen)", "tags": "vegetarian vegan 素食"}, {"cat": "allergy", "yue": "呢樣食物有冇酒精？", "zh": "這個含有酒精嗎？", "en": "Does this contain alcohol?", "ja": "これにアルコールは含まれていますか？", "jaR": "Kore ni arukooru wa fukumarete imasu ka?", "tags": "alcohol 酒 酒精"}, {"cat": "allergy", "yue": "呢個係咪無麩質？", "zh": "這是無麩質的嗎？", "en": "Is this gluten-free?", "ja": "これはグルテンフリーですか？", "jaR": "Kore wa guruten furii desu ka?", "tags": "gluten wheat 小麥 麩質"}, {"cat": "allergy", "yue": "有冇生食？我想全熟", "zh": "請問有生的嗎？我要全熟", "en": "Is anything raw? I'd like it fully cooked", "ja": "生ものは入っていますか？よく火を通してください", "jaR": "Namamono wa haitte imasu ka? Yoku hi wo tooshite kudasai", "tags": "raw cooked 全熟 生食 小朋友"}, {"cat": "allergy", "yue": "小朋友唔食得蜂蜜（1歲以下）", "zh": "一歲以下寶寶不能吃蜂蜜", "en": "No honey, please (for a baby under 1 year old)", "ja": "1歳未満の赤ちゃんがいるので、はちみつは入れないでください", "jaR": "Issai miman no akachan ga iru node, hachimitsu wa irenaide kudasai", "tags": "honey 蜂蜜 bb 嬰兒"}, {"cat": "allergy", "yue": "我食錯嘢敏感發作，需要協助", "zh": "我過敏發作，需要幫忙", "en": "I'm having an allergic reaction and need help", "ja": "アレルギー症状が出ました、助けてください", "jaR": "Arerugii shoujou ga demashita, tasukete kudasai", "tags": "allergy emergency 敏感 發作"}, {"cat": "allergy", "yue": "可唔可以幫我走味精／少鹽？", "zh": "可以少鹽或不要味精嗎？", "en": "Less salt / no MSG, please", "ja": "塩分控えめ／化学調味料なしでお願いします", "jaR": "Enbun hikaeme / kagaku choumiryou nashi de onegai shimasu", "tags": "salt msg 少鹽 味精"}, {"cat": "hotel", "yue": "唔好意思，我想 Check-in（登記入住）", "zh": "我要辦理入住手續", "en": "I'd like to check in, please", "ja": "チェックインをお願いします", "jaR": "Chekku-in wo onegai shimasu", "tags": "check in 入住"}, {"cat": "hotel", "yue": "唔該我想 Check-out（退房）", "zh": "我要辦理退房手續", "en": "I'd like to check out, please", "ja": "チェックアウトをお願いします", "jaR": "Chekku-auto wo onegai shimasu", "tags": "check out 退房"}, {"cat": "hotel", "yue": "我有預訂，呢個係我護照同確認信", "zh": "我有預訂，這是護照和確認單", "en": "I have a reservation; here is my passport and confirmation", "ja": "予約しています。パスポートと予約確認書です", "jaR": "Yoyaku shite imasu. Pasupooto to yoyaku kakuninsho desu", "tags": "reservation booking 預訂 護照"}, {"cat": "hotel", "yue": "我可唔可以早啲寄存行李？", "zh": "我可以先寄放行李嗎？", "en": "Can I store my luggage here?", "ja": "荷物を預かっていただけますか？", "jaR": "Nimotsu wo azukatte itadakemasu ka?", "tags": "luggage bag 寄存 行李"}, {"cat": "hotel", "yue": "唔該，可唔可以遲啲退房？", "zh": "可以延遲退房嗎？", "en": "Is late check-out possible?", "ja": "レイトチェックアウトはできますか？", "jaR": "Reito chekku-auto wa dekimasu ka?", "tags": "late checkout 延遲退房"}, {"cat": "hotel", "yue": "我將房卡鎖咗喺房入面", "zh": "我把房卡鎖在房間裡了", "en": "I locked my key card inside the room", "ja": "ルームキーを部屋に閉じ込めてしまいました", "jaR": "Ruumu kii wo heya ni tojikomete shimaimashita", "tags": "key card 鎖房 房卡"}, {"cat": "hotel", "yue": "唔該畀多兩條毛巾／枕頭／被我", "zh": "請多給我毛巾／枕頭／棉被", "en": "Could I have extra towels / pillows / a blanket?", "ja": "タオル／枕／毛布を追加でお願いします", "jaR": "Taoru / makura / moufu wo tsuika de onegai shimasu", "tags": "towel pillow blanket 毛巾 枕頭 被"}, {"cat": "hotel", "yue": "間房冷氣／暖氣唔著", "zh": "房間的冷氣／暖氣壞了", "en": "The air conditioning / heater isn't working", "ja": "エアコン／暖房が動きません", "jaR": "Eakon / danbou ga ugokimasen", "tags": "ac heater 冷氣 暖氣 壞咗"}, {"cat": "hotel", "yue": "有冇轉插頭可以借？", "zh": "有轉接插頭可以借嗎？", "en": "Do you have a power adapter I can borrow?", "ja": "変換プラグを借りられますか？", "jaR": "Henkan puragu wo kariraremasu ka?", "tags": "adapter plug 轉插 充電"}, {"cat": "hotel", "yue": "可唔可以幫我安排靜少少嘅房（近升降機）？", "zh": "可以安排安靜一點且靠近電梯的房間嗎？", "en": "Could we have a quiet room near the elevator?", "ja": "エレベーターに近い静かな部屋にしていただけますか？", "jaR": "Erebeetaa ni chikai shizuka na heya ni shite itadakemasu ka?", "tags": "quiet elevator 靜 升降機"}, {"cat": "hotel", "yue": "早餐幾點到幾點？喺邊層？", "zh": "早餐時間和樓層在哪裡？", "en": "What time and floor is breakfast?", "ja": "朝食は何時から何時まで、何階ですか？", "jaR": "Choushoku wa nanji kara nanji made, nankai desu ka?", "tags": "breakfast 早餐 樓層"}, {"cat": "hotel", "yue": "酒店有冇投幣洗衣機？", "zh": "飯店有自助洗衣機嗎？", "en": "Is there a coin laundry in the hotel?", "ja": "ホテルにコインランドリーはありますか？", "jaR": "Hoteru ni koin randorii wa arimasu ka?", "tags": "laundry wash 洗衣機 乾衣"}, {"cat": "hotel", "yue": "房入面 Wi-Fi 密碼係咩？", "zh": "房間的 Wi-Fi 密碼是什麼？", "en": "What is the Wi-Fi password?", "ja": "Wi-Fiのパスワードは何ですか？", "jaR": "Wi-Fi no pasuwaado wa nan desu ka?", "tags": "wifi password 密碼"}, {"cat": "hotel", "yue": "唔該可唔可以幫我叫的士去機場？", "zh": "可以幫我叫計程車去機場嗎？", "en": "Could you call a taxi to the airport for me?", "ja": "空港行きのタクシーを呼んでいただけますか？", "jaR": "Kuukou-yuki no takushii wo yonde itadakemasu ka?", "tags": "taxi airport 叫的士"}, {"cat": "hotel", "yue": "今日唔使執房，淨係換毛巾得啦", "zh": "今天不用打掃，只要換毛巾就好", "en": "No housekeeping needed today, just fresh towels please", "ja": "今日は清掃不要です、タオル交換だけお願いします", "jaR": "Kyou wa seisou fuyou desu, taoru koukan dake onegai shimasu", "tags": "housekeeping clean 執房 清潔"}, {"cat": "hotel", "yue": "間房有冇提供 BB 床／床圍？", "zh": "請問有嬰兒床或床圍嗎？", "en": "Do you provide a baby crib / bed guard?", "ja": "ベビーベッドやベッドガードはありますか？", "jaR": "Bebii beddo ya beddo gaado wa arimasu ka?", "tags": "crib guard bb床 床圍"}, {"cat": "hotel", "yue": "可唔可以幫我收住一件寄過嚟嘅包裹？", "zh": "可以幫我代收包裹嗎？", "en": "Can you hold a delivery package for me?", "ja": "私宛の荷物を受け取って預かっていただけますか？", "jaR": "Watashi-ate no nimotsu wo uketotte azukatte itadakemasu ka?", "tags": "package parcel 代收 包裹"}, {"cat": "hotel", "yue": "熱水唔夠熱／去水塞咗", "zh": "熱水不熱／排水孔堵住了", "en": "The hot water isn't working / the drain is clogged", "ja": "お湯が出ません／排水溝が詰まっています", "jaR": "Oyu ga demasen / haisuikou ga tsumatte imasu", "tags": "hot water shower drain 塞 熱水 浴室"}, {"cat": "shopping", "yue": "呢個幾多錢？", "zh": "這個多少錢？", "en": "How much is this?", "ja": "これはいくらですか？", "jaR": "Kore wa ikura desu ka?", "tags": "price cost 價錢 幾錢"}, {"cat": "shopping", "yue": "可唔可以退稅（Tax-free）？", "zh": "這裡可以退稅嗎？", "en": "Is tax-free shopping available here?", "ja": "免税手続きはできますか？", "jaR": "Menzei tetsuzuki wa dekimasu ka?", "tags": "tax free 免稅 退稅"}, {"cat": "shopping", "yue": "退稅櫃檯喺邊？", "zh": "退稅櫃檯在哪裡？", "en": "Where is the tax-free counter?", "ja": "免税カウンターはどこですか？", "jaR": "Menzei kauntaa wa doko desu ka?", "tags": "counter tax 櫃檯 退稅"}, {"cat": "shopping", "yue": "可唔可以試身／試戴？", "zh": "可以試穿／試戴嗎？", "en": "May I try this on?", "ja": "試着してもいいですか？", "jaR": "Shichaku shitemo ii desu ka?", "tags": "try on fit 試身 試穿"}, {"cat": "shopping", "yue": "有冇大啲／細啲嘅碼？", "zh": "有大一點／小一點的尺寸嗎？", "en": "Do you have a larger / smaller size?", "ja": "もっと大きい／小さいサイズはありますか？", "jaR": "Motto ookii / chiisai saizu wa arimasu ka?", "tags": "size 碼 尺寸"}, {"cat": "shopping", "yue": "有冇其他色？", "zh": "有其他顏色嗎？", "en": "Do you have this in another color?", "ja": "他の色はありますか？", "jaR": "Hoka no iro wa arimasu ka?", "tags": "color 顏色"}, {"cat": "shopping", "yue": "有冇全新未開嘅貨？", "zh": "有全新的商品嗎？", "en": "Do you have a brand new one in stock?", "ja": "新しい在庫はありますか？", "jaR": "Atarashii zaiko wa arimasu ka?", "tags": "new stock 新貨 存貨"}, {"cat": "shopping", "yue": "唔該我要個膠袋／紙袋", "zh": "請給我一個袋子", "en": "Could I have a bag, please?", "ja": "袋をいただけますか？", "jaR": "Fukuro wo itadakemasu ka?", "tags": "bag 膠袋 紙袋"}, {"cat": "shopping", "yue": "唔該畀收據／單我", "zh": "請給我收據", "en": "Could I have a receipt, please?", "ja": "レシートをいただけますか？", "jaR": "Reshiito wo itadakemasu ka?", "tags": "receipt 收據 單據"}, {"cat": "shopping", "yue": "可唔可以用信用卡／感應付款？", "zh": "可以刷卡或感應支付嗎？", "en": "Can I pay by credit card / contactless pay?", "ja": "クレジットカードやタッチ決済は使えますか？", "jaR": "Kurejitto kaado ya tacchi kessai wa tsukaemasu ka?", "tags": "card pay apple google 信用卡 碌卡"}, {"cat": "shopping", "yue": "我可唔可以淨係畀現金？", "zh": "我可以付現金嗎？", "en": "Can I pay in cash?", "ja": "現金で払えますか？", "jaR": "Genkin de haraemasu ka?", "tags": "cash 現金"}, {"cat": "shopping", "yue": "有冇得平少少／優惠券？", "zh": "有折扣或優惠券可以用嗎？", "en": "Is there any discount / coupon I can use?", "ja": "割引やクーポンは使えますか？", "jaR": "Waribiki ya kuupon wa tsukaemasu ka?", "tags": "discount coupon 折 優惠"}, {"cat": "shopping", "yue": "你哋幾點關門？", "zh": "請問幾點打烊？", "en": "What time do you close?", "ja": "何時に閉まりますか？", "jaR": "Nanji ni shimarimasu ka?", "tags": "closing hours 關門 營業時間"}, {"cat": "shopping", "yue": "呢件貨有瑕疵，可唔可以換一件？", "zh": "這件商品有瑕疵，可以更換嗎？", "en": "This item is defective; could I exchange it?", "ja": "不良品なので、交換していただけますか？", "jaR": "Furyouhin nanode, koukan shite itadakemasu ka?", "tags": "broken defective exchange 爛 壞 換貨"}, {"cat": "shopping", "yue": "可唔可以幫我包成禮物？", "zh": "可以幫我做禮物包裝嗎？", "en": "Could you gift-wrap this, please?", "ja": "プレゼント用に包んでいただけますか？", "jaR": "Purezento-you ni tsutsunde itadakemasu ka?", "tags": "gift wrap 包裝 禮物"}, {"cat": "shopping", "yue": "呢個可唔可以寄艙／帶上飛機？", "zh": "這個可以託運或帶上飛機嗎？", "en": "Can this be checked in or carried onto a plane?", "ja": "これは機内に持ち込めますか／預けられますか？", "jaR": "Kore wa kinai ni mochikomemasu ka / azukeraremasu ka?", "tags": "flight carry on 飛機 液體 電池"}, {"cat": "shopping", "yue": "我睇下先，唔該", "zh": "我先看看，謝謝", "en": "I'm just looking, thank you", "ja": "見ているだけです、ありがとうございます", "jaR": "Mite iru dake desu, arigatou gozaimasu", "tags": "browse 睇下先"}, {"cat": "shopping", "yue": "可唔可以幫我留貨？我陣間返嚟攞", "zh": "可以幫我保留嗎？我待會回來拿", "en": "Could you hold this for me? I'll come back shortly", "ja": "取り置きしていただけますか？後で戻ります", "jaR": "Torioki shite itadakemasu ka? Ato de modorimasu", "tags": "hold reserve 留貨"}, {"cat": "medical", "yue": "附近邊度有藥房？", "zh": "附近哪裡有藥局？", "en": "Where is the nearest pharmacy?", "ja": "近くに薬局はありますか？", "jaR": "Chikaku ni yakkyoku wa arimasu ka?", "tags": "pharmacy drugstore 藥房 藥局"}, {"cat": "medical", "yue": "我發燒／感覺唔舒服", "zh": "我發燒／身體不舒服", "en": "I have a fever / I don't feel well", "ja": "熱があります／具合が悪いです", "jaR": "Netsu ga arimasu / guai ga warui desu", "tags": "fever sick 發燒 唔舒服"}, {"cat": "medical", "yue": "我頭痛／喉嚨痛", "zh": "我頭痛／喉嚨痛", "en": "I have a headache / sore throat", "ja": "頭が痛い／喉が痛いです", "jaR": "Atama ga itai / nodo ga itai desu", "tags": "headache throat 頭痛 喉嚨痛"}, {"cat": "medical", "yue": "我肚痛／肚瀉", "zh": "我肚子痛／腹瀉", "en": "I have a stomachache / diarrhea", "ja": "お腹が痛い／下痢です", "jaR": "Onaka ga itai / geri desu", "tags": "stomach diarrhea 肚痛 肚瀉"}, {"cat": "medical", "yue": "我咳嗽／傷風流鼻水", "zh": "我咳嗽／感冒流鼻水", "en": "I have a cough / runny nose", "ja": "咳が出ます／鼻水が出ます", "jaR": "Seki ga demasu / hanamizu ga demasu", "tags": "cold cough 咳 感冒 鼻水"}, {"cat": "medical", "yue": "皮膚起紅疹／好痕", "zh": "皮膚出疹／發癢", "en": "I have a rash / it's very itchy", "ja": "発疹が出ています／とてもかゆいです", "jaR": "Hosshin ga dete imasu / totemo kayui desu", "tags": "rash itch 痕 紅疹 過敏"}, {"cat": "medical", "yue": "有冇暈車藥／止痛藥？", "zh": "請問有暈車藥／止痛藥嗎？", "en": "Do you have motion sickness medicine / painkillers?", "ja": "酔い止め薬／痛み止めはありますか？", "jaR": "Yoidome-gusuri / itamidome wa arimasu ka?", "tags": "painkiller motion 暈車 止痛"}, {"cat": "medical", "yue": "有冇退燒貼／探熱針？", "zh": "請問有退熱貼／體溫計嗎？", "en": "Do you have cooling fever patches / a thermometer?", "ja": "冷却シート／体温計はありますか？", "jaR": "Reikyaku shiito / taionkei wa arimasu ka?", "tags": "patch thermometer 退燒貼 探熱針"}, {"cat": "medical", "yue": "有冇膠布同消毒藥水？", "zh": "請問有OK繃和消毒藥水嗎？", "en": "Do you have band-aids and antiseptic?", "ja": "絆創膏と消毒液はありますか？", "jaR": "Bansoukou to shoudokueki wa arimasu ka?", "tags": "bandaid 膠布 消毒 整親"}, {"cat": "medical", "yue": "呢隻藥點樣食／每日幾次？", "zh": "這個藥怎麼吃／每天幾次？", "en": "How should I take this medicine / how many times a day?", "ja": "この薬はどう飲みますか／1日何回ですか？", "jaR": "Kono kusuri wa dou nomimasu ka / ichinichi nankai desu ka?", "tags": "dosage 份量 食藥"}, {"cat": "medical", "yue": "有冇啱小朋友食嘅藥？", "zh": "有適合小孩的藥嗎？", "en": "Do you have medicine suitable for children?", "ja": "子供用の薬はありますか？", "jaR": "Kodomo-you no kusuri wa arimasu ka?", "tags": "kids child medicine 小朋友 兒童藥"}, {"cat": "medical", "yue": "呢隻藥會唔會令人眼瞓？", "zh": "這個藥會讓人想睡嗎？", "en": "Will this medicine make me drowsy?", "ja": "この薬は眠くなりますか？", "jaR": "Kono kusuri wa nemuku narimasu ka?", "tags": "drowsy sleepy 眼瞓"}, {"cat": "medical", "yue": "我需要睇識講英文嘅醫生", "zh": "我需要看會說英語的醫生", "en": "I need to see an English-speaking doctor", "ja": "英語が話せる先生に診てもらいたいです", "jaR": "Eigo ga hanaseru sensei ni mite moraitai desu", "tags": "doctor clinic hospital 醫生 診所 醫院"}, {"cat": "medical", "yue": "請幫我搵最近嘅醫院／診所", "zh": "請幫我找最近的醫院／診所", "en": "Please help me find the nearest hospital / clinic", "ja": "一番近い病院／クリニックを教えてください", "jaR": "Ichiban chikai byouin / kurinikku wo oshiete kudasai", "tags": "hospital 醫院 急症"}, {"cat": "medical", "yue": "我需要醫療診斷書／收據去 claim 保險", "zh": "我需要診斷證明和收據申請保險理賠", "en": "I need a medical certificate and receipt for insurance", "ja": "保険請求用に診断書と領収書が必要です", "jaR": "Hoken seikyuu-you ni shindansho to ryoushuusho ga hitsuyou desu", "tags": "insurance 保險 證明 收據"}, {"cat": "medical", "yue": "我對以下藥物有敏感", "zh": "我對以下藥物過敏", "en": "I am allergic to the following medications", "ja": "次の薬にアレルギーがあります", "jaR": "Tsugi no kusuri ni arerugii ga arimasu", "tags": "drug allergy 藥物敏感"}, {"cat": "medical", "yue": "佢整親腳行唔到", "zh": "他／她扭傷腳無法走路", "en": "They hurt their foot/leg and can't walk", "ja": "足を怪我して歩けません", "jaR": "Ashi wo kega shite arukemasen", "tags": "injury sprain 扭親 跌親"}, {"cat": "medical", "yue": "我嘔／作悶", "zh": "我想吐／噁心", "en": "I'm vomiting / feeling nauseous", "ja": "吐き気があります／嘔吐しています", "jaR": "Hakike ga arimasu / outo shite imasu", "tags": "vomit nausea 嘔 作悶"}, {"cat": "emergency", "yue": "救命！唔該幫幫我！", "zh": "救命！請幫幫我！", "en": "Help! Please help me!", "ja": "助けてください！お願いします！", "jaR": "Tasukete kudasai! Onegai shimasu!", "tags": "help 救命 幫手"}, {"cat": "emergency", "yue": "唔該幫我報警", "zh": "請幫我報警", "en": "Please call the police", "ja": "警察を呼んでください", "jaR": "Keisatsu wo yonde kudasai", "tags": "police 報警 警察 110 999"}, {"cat": "emergency", "yue": "唔該幫我叫救護車", "zh": "請幫我叫救護車", "en": "Please call an ambulance", "ja": "救急車を呼んでください", "jaR": "Kyuukyuusha wo yonde kudasai", "tags": "ambulance 救護車 白車 119"}, {"cat": "emergency", "yue": "火燭啊！", "zh": "失火了！", "en": "Fire!", "ja": "火事です！", "jaR": "Kaji desu!", "tags": "fire 火燭 火警"}, {"cat": "emergency", "yue": "我唔見咗電話", "zh": "我弄丟了手機", "en": "I lost my phone", "ja": "スマートフォンをなくしました", "jaR": "Sumaatofon wo nakushimashita", "tags": "lost phone 手機 電話 唔見"}, {"cat": "emergency", "yue": "我唔見咗銀包", "zh": "我弄丟了錢包", "en": "I lost my wallet", "ja": "財布をなくしました", "jaR": "Saifu wo nakushimashita", "tags": "lost wallet 銀包 錢包 唔見"}, {"cat": "emergency", "yue": "我唔見咗護照", "zh": "我弄丟了護照", "en": "I lost my passport", "ja": "パスポートをなくしました", "jaR": "Pasupooto wo nakushimashita", "tags": "lost passport 護照 唔見"}, {"cat": "emergency", "yue": "我個細路走失咗！", "zh": "我的小孩走失了！", "en": "My child is missing / lost!", "ja": "子供がいなくなりました！", "jaR": "Kodomo ga inaku narimashita!", "tags": "lost child 走失 小朋友 急"}, {"cat": "emergency", "yue": "我畀人偷咗嘢", "zh": "我的東西被偷了", "en": "Something was stolen from me", "ja": "盗難に遭いました", "jaR": "Tounan ni aimashita", "tags": "stolen thief 偷 搶 失竊"}, {"cat": "emergency", "yue": "失物認領處喺邊度？", "zh": "失物招領處在哪裡？", "en": "Where is the lost and found?", "ja": "落とし物センターはどこですか？", "jaR": "Otoshimono sentaa wa doko desu ka?", "tags": "lost and found 失物認領"}, {"cat": "emergency", "yue": "唔該幫我聯絡領事館／大使館", "zh": "請幫我聯絡領事館／大使館", "en": "Please help me contact my embassy / consulate", "ja": "大使館／領事館に連絡するのを手伝ってください", "jaR": "Taishikan / ryoujikan ni renraku suru no wo tetsudatte kudasai", "tags": "embassy consulate 領事館 大使館"}, {"cat": "emergency", "yue": "我需要搵翻譯幫手", "zh": "我需要翻譯協助", "en": "I need an interpreter", "ja": "通訳が必要です", "jaR": "Tsuuyaku ga hitsuyou desu", "tags": "interpreter translate 翻譯"}, {"cat": "emergency", "yue": "唔該可唔可以借你個電話打畀屋企人？", "zh": "可以借我電話聯絡家人嗎？", "en": "Could I borrow a phone to call my family?", "ja": "家族に連絡するために電話を借りられますか？", "jaR": "Kazoku ni renraku suru tame ni denwa wo kariraremasu ka?", "tags": "phone call family 借電話"}, {"cat": "emergency", "yue": "最近嘅警察局喺邊度？", "zh": "最近的警察局在哪裡？", "en": "Where is the nearest police station?", "ja": "一番近い交番／警察署はどこですか？", "jaR": "Ichiban chikai kouban / keisatsusho wa doko desu ka?", "tags": "police station 差館 交番"}, {"cat": "emergency", "yue": "有冇危險？我哋安全未？", "zh": "這裡安全嗎？我們需要疏散嗎？", "en": "Is it safe here? Do we need to evacuate?", "ja": "ここは安全ですか？避難する必要がありますか？", "jaR": "Koko wa anzen desu ka? Hinan suru hitsuyou ga arimasu ka?", "tags": "earthquake tsunami evacuate 地震 安全 疏散"}, {"cat": "emergency", "yue": "我迷咗路，唔該睇下呢個地址", "zh": "我迷路了，請問怎麼去這個地方", "en": "I'm lost; could you look at this address?", "ja": "道に迷いました。この住所を教えていただけますか？", "jaR": "Michi ni mayoimashita. Kono juusho wo oshiete itadakemasu ka?", "tags": "lost 迷路 地址"}];
+  const PHRASE_CATEGORIES = [{"id": "all", "label": "全部"}, {"id": "custom", "label": "⭐ 自訂"}, {"id": "basic", "label": "基本禮貌"}, {"id": "transport", "label": "交通問路"}, {"id": "food", "label": "餐飲點餐"}, {"id": "allergy", "label": "飲食禁忌"}, {"id": "hotel", "label": "酒店住宿"}, {"id": "shopping", "label": "購物退稅"}, {"id": "medical", "label": "醫療藥房"}, {"id": "emergency", "label": "緊急求助"}];
+  const BUILTIN_PHRASES = [{"cat": "basic", "yue": "唔該／請問", "zh": "請問／麻煩你", "en": "Excuse me", "ja": "すみません", "jaR": "Sumimasen", "tags": "你好 請問 打擾"}, {"cat": "basic", "yue": "唔該晒／多謝", "zh": "謝謝你", "en": "Thank you very much", "ja": "ありがとうございます", "jaR": "Arigatou gozaimasu", "tags": "多謝 感謝 thx thanks"}, {"cat": "basic", "yue": "唔好意思", "zh": "不好意思／對不起", "en": "I'm sorry / Excuse me", "ja": "すみません／ごめんなさい", "jaR": "Sumimasen / Gomen nasai", "tags": "道歉 sorry 唔好意思"}, {"cat": "basic", "yue": "早晨", "zh": "早安", "en": "Good morning", "ja": "おはようございます", "jaR": "Ohayou gozaimasu", "tags": "morning 早"}, {"cat": "basic", "yue": "午安／你好", "zh": "你好", "en": "Hello", "ja": "こんにちは", "jaR": "Konnichiwa", "tags": "hi hello"}, {"cat": "basic", "yue": "晚安／早唞", "zh": "晚安", "en": "Good night", "ja": "おやすみなさい", "jaR": "Oyasumi nasai", "tags": "night 拜拜"}, {"cat": "basic", "yue": "麻煩你", "zh": "拜託你／請", "en": "Please", "ja": "お願いします", "jaR": "Onegai shimasu", "tags": "please 唔該"}, {"cat": "basic", "yue": "冇問題／OK", "zh": "沒問題／好的", "en": "No problem / Okay", "ja": "大丈夫です", "jaR": "Daijoubu desu", "tags": "ok fine 可以 得"}, {"cat": "basic", "yue": "唔需要／唔該晒", "zh": "不用了，謝謝", "en": "No, thank you", "ja": "いいえ、結構です", "jaR": "Iie, kekkou desu", "tags": "唔使 唔要 no"}, {"cat": "basic", "yue": "我唔識講日文", "zh": "我不會說日語", "en": "I don't speak Japanese", "ja": "日本語が話せません", "jaR": "Nihongo ga hanasemasen", "tags": "語言 溝通 language"}, {"cat": "basic", "yue": "你識唔識講英文？", "zh": "你會說英語嗎？", "en": "Do you speak English?", "ja": "英語は話せますか？", "jaR": "Eigo wa hanasemasu ka?", "tags": "english 英文"}, {"cat": "basic", "yue": "唔好意思，可唔可以講慢啲？", "zh": "請說慢一點可以嗎？", "en": "Could you speak more slowly, please?", "ja": "もう少しゆっくり話していただけますか？", "jaR": "Mou sukoshi yukkuri hanashite itadakemasu ka?", "tags": "慢啲 slow 聽唔明"}, {"cat": "basic", "yue": "可唔可以寫低？", "zh": "可以寫下來嗎？", "en": "Could you write it down?", "ja": "書いていただけますか？", "jaR": "Kaite itadakemasu ka?", "tags": "write 寫"}, {"cat": "basic", "yue": "我唔明", "zh": "我不明白", "en": "I don't understand", "ja": "わかりません", "jaR": "Wakarimasen", "tags": "聽唔明 confused"}, {"cat": "basic", "yue": "請再講多次", "zh": "請再說一次", "en": "Could you repeat that, please?", "ja": "もう一度お願いします", "jaR": "Mou ichido onegai shimasu", "tags": "repeat 再講"}, {"cat": "basic", "yue": "廁所喺邊？", "zh": "洗手間在哪裡？", "en": "Where is the restroom?", "ja": "トイレはどこですか？", "jaR": "Toire wa doko desu ka?", "tags": "wc bathroom toilet 洗手間"}, {"cat": "basic", "yue": "有冇育嬰室／換片位？", "zh": "有育嬰室／換尿布台嗎？", "en": "Is there a nursing room / diaper-changing table?", "ja": "授乳室やおむつ替え台はありますか？", "jaR": "Junyuushitsu ya omutsugaedai wa arimasu ka?", "tags": "bb 嬰兒 換片 baby diaper"}, {"cat": "basic", "yue": "呢度有冇免費 Wi-Fi？", "zh": "這裡有免費 Wi-Fi 嗎？", "en": "Is there free Wi-Fi here?", "ja": "ここに無料Wi-Fiはありますか？", "jaR": "Koko ni muryou Wi-Fi wa arimasu ka?", "tags": "wifi internet 上網"}, {"cat": "basic", "yue": "唔該，可唔可以喺呢度影相？", "zh": "請問這裡可以拍照嗎？", "en": "May I take a photo here?", "ja": "ここで写真を撮ってもいいですか？", "jaR": "Koko de shashin wo tottemo ii desu ka?", "tags": "photo camera 影相 拍照"}, {"cat": "basic", "yue": "唔該幫我哋影張相得唔得？", "zh": "可以幫我們拍張照嗎？", "en": "Could you take a photo for us?", "ja": "写真を撮っていただけますか？", "jaR": "Shashin wo totte itadakemasu ka?", "tags": "影合照 photo help"}, {"cat": "transport", "yue": "呢個站／呢度喺邊？", "zh": "這個車站／這裡在哪裡？", "en": "Where is this station / place?", "ja": "この駅／場所はどこですか？", "jaR": "Kono eki / basho wa doko desu ka?", "tags": "station map 地圖 位置"}, {"cat": "transport", "yue": "最近嘅地鐵／火車站喺邊？", "zh": "最近的地鐵／火車站在哪裡？", "en": "Where is the nearest train station?", "ja": "一番近い駅はどこですか？", "jaR": "Ichiban chikai eki wa doko desu ka?", "tags": "地鐵 鐵路 jr subway mtr"}, {"cat": "transport", "yue": "點樣去呢度？", "zh": "怎麼去這裡？", "en": "How do I get here?", "ja": "ここへはどう行けばいいですか？", "jaR": "Koko e wa dou ikeba ii desu ka?", "tags": "route directions 路線 點去"}, {"cat": "transport", "yue": "呢架車去唔去機場？", "zh": "這班車去機場嗎？", "en": "Does this train/bus go to the airport?", "ja": "これは空港に行きますか？", "jaR": "Kore wa kuukou ni ikimasu ka?", "tags": "airport 機場 巴士 火車"}, {"cat": "transport", "yue": "應該喺邊個月台上車？", "zh": "應該在哪個月台上車？", "en": "Which platform should I take?", "ja": "何番線に乗ればいいですか？", "jaR": "Nanbansen ni noreba ii desu ka?", "tags": "platform 月台 號線"}, {"cat": "transport", "yue": "邊個出口最近？", "zh": "哪個出口最近？", "en": "Which exit is the closest?", "ja": "どの出口が一番近いですか？", "jaR": "Dono deguchi ga ichiban chikai desu ka?", "tags": "exit 出口"}, {"cat": "transport", "yue": "有冇升降機／𨋢？（我有 BB 車／行李）", "zh": "請問有電梯嗎？（我有嬰兒車／行李）", "en": "Is there an elevator? (I have a stroller / luggage)", "ja": "エレベーターはありますか？（ベビーカー／荷物があります）", "jaR": "Erebeetaa wa arimasu ka? (Bebiikaa / nimotsu ga arimasu)", "tags": "elevator lift 𨋢 電梯 bb車 stroller"}, {"cat": "transport", "yue": "要唔要轉車？", "zh": "需要轉車嗎？", "en": "Do I need to transfer?", "ja": "乗り換えが必要ですか？", "jaR": "Norikae ga hitsuyou desu ka?", "tags": "transfer 轉車 轉乘"}, {"cat": "transport", "yue": "呢架係急行定各停？", "zh": "這班是快速還是各站停車？", "en": "Is this an express or local train?", "ja": "これは急行ですか、各駅停車ですか？", "jaR": "Kore wa kyuukou desu ka, kakueki teisha desu ka?", "tags": "express local 快速 普通"}, {"cat": "transport", "yue": "車程大概要幾耐？", "zh": "車程大約要多久？", "en": "How long does it take?", "ja": "どれくらい時間がかかりますか？", "jaR": "Dore kurai jikan ga kakarimasu ka?", "tags": "time duration 幾耐"}, {"cat": "transport", "yue": "尾班車幾點開？", "zh": "末班車幾點開？", "en": "What time is the last train/bus?", "ja": "終電／最終バスは何時ですか？", "jaR": "Shuuden / saishuu basu wa nanji desu ka?", "tags": "last train 尾班車"}, {"cat": "transport", "yue": "呢架車可唔可以拍交通卡？", "zh": "這班車可以用交通卡嗎？", "en": "Can I use an IC transit card here?", "ja": "ICカードは使えますか？", "jaR": "IC kaado wa tsukaemasu ka?", "tags": "suica pasmo icoca octopus 八達通 交通卡"}, {"cat": "transport", "yue": "我要喺邊度幫交通卡增值？", "zh": "在哪裡可以為交通卡加值？", "en": "Where can I top up my transit card?", "ja": "ICカードのチャージはどこでできますか？", "jaR": "IC kaado no chaaji wa doko de dekimasu ka?", "tags": "top up charge 增值 加值"}, {"cat": "transport", "yue": "唔該，我要兩大一小車飛", "zh": "請問買兩張成人票和一張兒童票", "en": "Two adult tickets and one child ticket, please", "ja": "大人2枚と子供1枚お願いします", "jaR": "Otona ni-mai to kodomo ichi-mai onegai shimasu", "tags": "ticket 車飛 票 買飛"}, {"cat": "transport", "yue": "呢度可唔可以搭的士？", "zh": "這裡可以搭計程車嗎？", "en": "Where can I catch a taxi?", "ja": "タクシー乗り場はどこですか？", "jaR": "Takushii noriba wa doko desu ka?", "tags": "taxi 的士 計程車"}, {"cat": "transport", "yue": "唔該載我去呢個地址", "zh": "請載我到這個地址", "en": "Please take me to this address", "ja": "この住所までお願いします", "jaR": "Kono juusho made onegai shimasu", "tags": "address 地址 司機"}, {"cat": "transport", "yue": "唔該喺呢度停低就得", "zh": "請在這裡停車", "en": "Please stop here", "ja": "ここで止めてください", "jaR": "Koko de tomete kudasai", "tags": "stop 停車 落車"}, {"cat": "transport", "yue": "呢個位係咪對號入座？", "zh": "這個座位是劃位的嗎？", "en": "Is this a reserved seat?", "ja": "ここは指定席ですか？", "jaR": "Koko wa shiteiseki desu ka?", "tags": "seat 座位 指定席 自由席"}, {"cat": "transport", "yue": "行路要幾耐？", "zh": "走路要多久？", "en": "How long does it take on foot?", "ja": "歩いてどのくらいかかりますか？", "jaR": "Aruite dono kurai kakarimasu ka?", "tags": "walk 行路 步行"}, {"cat": "transport", "yue": "直行、轉左、轉右", "zh": "直走、左轉、右轉", "en": "Go straight, turn left, turn right", "ja": "まっすぐ、左に曲がる、右に曲がる", "jaR": "Massugu, hidari ni magaru, migi ni magaru", "tags": "direction 左右 直行"}, {"cat": "transport", "yue": "我搭錯咗車", "zh": "我搭錯車了", "en": "I got on the wrong train/bus", "ja": "電車／バスを乗り間違えました", "jaR": "Densha / basu wo norimachigaemashita", "tags": "wrong 搭錯 迷路"}, {"cat": "transport", "yue": "機場巴士站喺邊度？", "zh": "機場巴士站在哪裡？", "en": "Where is the airport bus stop?", "ja": "空港バス乗り場はどこですか？", "jaR": "Kuukou basu noriba wa doko desu ka?", "tags": "bus 機場 巴士"}, {"cat": "food", "yue": "唔該，兩位有冇位？", "zh": "請問兩位有空位嗎？", "en": "A table for two, please", "ja": "2人ですが、席はありますか？", "jaR": "Futari desu ga, seki wa arimasu ka?", "tags": "位 訂座 兩人 table"}, {"cat": "food", "yue": "唔該，兩大兩細有冇位？", "zh": "請問兩位大人兩位小孩有位嗎？", "en": "A table for two adults and two children, please", "ja": "大人2人と子供2人ですが、席はありますか？", "jaR": "Otona futari to kodomo futari desu ga, seki wa arimasu ka?", "tags": "位 訂座 四人 家庭 family table"}, {"cat": "food", "yue": "唔該，要唔要排隊等位？", "zh": "請問需要排隊嗎？", "en": "Do I need to wait in line?", "ja": "並んで待つ必要がありますか？", "jaR": "Narande matsu hitsuyou ga arimasu ka?", "tags": "queue wait 排隊 等位"}, {"cat": "food", "yue": "有冇英文／中文餐牌？", "zh": "有英文或中文菜單嗎？", "en": "Do you have an English or Chinese menu?", "ja": "英語または中国語のメニューはありますか？", "jaR": "Eigo matawa chuugokugo no menyuu wa arimasu ka?", "tags": "menu 餐牌 菜單"}, {"cat": "food", "yue": "有冇 BB 櫈／兒童餐具？", "zh": "有兒童椅或兒童餐具嗎？", "en": "Do you have a high chair / kids' utensils?", "ja": "子供用の椅子や食器はありますか？", "jaR": "Kodomo-you no isu ya shokki wa arimasu ka?", "tags": "bb 櫈 兒童 high chair 餐具"}, {"cat": "food", "yue": "呢度有咩招牌菜／推介？", "zh": "這裡有什麼推薦菜？", "en": "What do you recommend?", "ja": "おすすめは何ですか？", "jaR": "Osusume wa nan desu ka?", "tags": "recommend 推介 招牌"}, {"cat": "food", "yue": "我哋準備好落單啦", "zh": "我們可以點餐了", "en": "We're ready to order", "ja": "注文をお願いします", "jaR": "Chuumon wo onegai shimasu", "tags": "order 落單 點餐"}, {"cat": "food", "yue": "唔該，我要呢個一個", "zh": "麻煩給我一份這個", "en": "I'd like one of this, please", "ja": "これを一つお願いします", "jaR": "Kore wo hitotsu onegai shimasu", "tags": "this 呢個 一份"}, {"cat": "food", "yue": "唔該畀杯水我（唔要冰）", "zh": "請給我一杯水（不要冰）", "en": "Water, please (no ice)", "ja": "お水をください（氷なしで）", "jaR": "Omizu wo kudasai (koori nashi de)", "tags": "water ice 水 冰 去冰"}, {"cat": "food", "yue": "唔該加多隻碗／叉／匙羹", "zh": "請多給一個碗／叉子／湯匙", "en": "Could I have an extra bowl / fork / spoon?", "ja": "取り皿／フォーク／スプーンをもう一つください", "jaR": "Torizara / fooku / supuun wo mou hitotsu kudasai", "tags": "bowl fork spoon 碗 叉 匙"}, {"cat": "food", "yue": "堂食定外賣？我哋想外賣", "zh": "我們想要外帶", "en": "Takeout / To go, please", "ja": "テイクアウトでお願いします", "jaR": "Teikuauto de onegai shimasu", "tags": "takeout 外賣 外帶"}, {"cat": "food", "yue": "唔該，我想加少少飯／飲品", "zh": "請問可以加點白飯／飲料嗎？", "en": "Can I order extra rice / another drink?", "ja": "ご飯のおかわり／飲み物を追加できますか？", "jaR": "Gohan no okawari / nomimono wo tsuika dekimasu ka?", "tags": "refill add 加飯 加單"}, {"cat": "food", "yue": "我哋可唔可以坐卡位／闊少少？", "zh": "可以坐沙發位或寬敞一點嗎？", "en": "Could we sit in a booth / spacious table?", "ja": "ボックス席や広めの席に座れますか？", "jaR": "Bokkusu-seki ya hirome no seki ni suwaremasu ka?", "tags": "booth 座位 闊"}, {"cat": "food", "yue": "唔該埋單", "zh": "請問結帳", "en": "The bill / check, please", "ja": "お会計をお願いします", "jaR": "Okaikei wo onegai shimasu", "tags": "bill check 埋單 結帳"}, {"cat": "food", "yue": "可唔可以分開埋單？", "zh": "可以分開結帳嗎？", "en": "Can we pay separately?", "ja": "別々に会計できますか？", "jaR": "Betsubetsu ni kaikei dekimasu ka?", "tags": "split separate 分開"}, {"cat": "food", "yue": "好好食，多謝晒！", "zh": "很好吃，謝謝！", "en": "It was delicious, thank you!", "ja": "とても美味しかったです、ごちそうさまでした！", "jaR": "Totemo oishikatta desu, gochisousama deshita!", "tags": "delicious 好食 美味"}, {"cat": "food", "yue": "呢個菜上咗未？我哋等咗一陣", "zh": "請問這道菜還沒上嗎？", "en": "Has this dish been served yet? We've waited a while", "ja": "この料理はまだですか？少し待っています", "jaR": "Kono ryouri wa mada desu ka? Sukoshi matte imasu", "tags": "missing slow 漏單 催單"}, {"cat": "food", "yue": "唔該，可唔可以幫我熱返啲食物？", "zh": "可以幫我加熱這份食物嗎？", "en": "Could you warm this up for me?", "ja": "これを温めていただけますか？", "jaR": "Kore wo atatamete itadakemasu ka?", "tags": "microwave heat 加熱 翻熱"}, {"cat": "food", "yue": "有冇熱水？（沖奶／飲用）", "zh": "請問有熱水嗎？", "en": "Do you have hot water?", "ja": "お湯はありますか？", "jaR": "Oyu wa arimasu ka?", "tags": "hot water 熱水 沖奶 bb"}, {"cat": "food", "yue": "呢杯飲品少甜得唔得？", "zh": "這杯飲料可以少糖嗎？", "en": "Can I have this less sweet?", "ja": "甘さ控えめにできますか？", "jaR": "Amasa hikaeme ni dekimasu ka?", "tags": "sugar less sweet 少甜 走甜"}, {"cat": "food", "yue": "呢個份量夠唔夠兩個人食？", "zh": "這個份量夠兩個人吃嗎？", "en": "Is this portion enough for two people?", "ja": "これは2人分の量ですか？", "jaR": "Kore wa futari-bun no ryou desu ka?", "tags": "portion size 份量"}, {"cat": "food", "yue": "有無最低消費／座位費？", "zh": "請問有低消或座位費嗎？", "en": "Is there a minimum charge or seating fee?", "ja": "最低注文金額やお通し代はありますか？", "jaR": "Saitei chuumon kingaku ya otooshidai wa arimasu ka?", "tags": "cover charge 低消 服務費"}, {"cat": "food", "yue": "呢度可唔可以自己斟茶？", "zh": "這裡可以自助倒茶嗎？", "en": "Is tea self-service here?", "ja": "お茶はセルフサービスですか？", "jaR": "Ocha wa serufu saabisu desu ka?", "tags": "tea self-service 茶"}, {"cat": "allergy", "yue": "我對花生／堅果有敏感", "zh": "我對花生／堅果過敏", "en": "I am allergic to peanuts / tree nuts", "ja": "ピーナッツ／ナッツアレルギーがあります", "jaR": "Piinattsu / nattsu arerugii ga arimasu", "tags": "allergy peanut nut 花生 堅果 過敏"}, {"cat": "allergy", "yue": "我對蝦蟹貝類海鮮敏感", "zh": "我對甲殼類海鮮過敏", "en": "I am allergic to shellfish", "ja": "甲殻類（えび・かに）アレルギーがあります", "jaR": "Koukakurui (ebi, kani) arerugii ga arimasu", "tags": "shellfish shrimp crab 蝦 蟹 海鮮 敏感"}, {"cat": "allergy", "yue": "呢樣食物有冇雞蛋／奶類？", "zh": "這道菜含雞蛋或乳製品嗎？", "en": "Does this contain eggs or dairy?", "ja": "これに卵や乳製品は入っていますか？", "jaR": "Kore ni tamago ya nyuuseihin wa haitte imasu ka?", "tags": "egg dairy milk 蛋 奶 乳製品"}, {"cat": "allergy", "yue": "唔要辣／可唔可以完全唔辣？", "zh": "可以做完全不辣嗎？", "en": "Can you make this not spicy at all?", "ja": "全く辛くないようにできますか？", "jaR": "Mattaku karakunai you ni dekimasu ka?", "tags": "spicy 辣 走辣 小朋友"}, {"cat": "allergy", "yue": "唔要芫茜／蔥", "zh": "不要香菜／蔥", "en": "No cilantro / no green onions, please", "ja": "パクチー／ネギ抜きでお願いします", "jaR": "Pakuchii / negi nuki de onegai shimasu", "tags": "coriander onion 芫茜 蔥 走青"}, {"cat": "allergy", "yue": "唔食豬肉", "zh": "不吃豬肉", "en": "I don't eat pork", "ja": "豚肉は食べられません", "jaR": "Butaniku wa taberaremasen", "tags": "pork halal 豬肉"}, {"cat": "allergy", "yue": "唔食牛肉", "zh": "不吃牛肉", "en": "I don't eat beef", "ja": "牛肉は食べられません", "jaR": "Gyuuniku wa taberaremasen", "tags": "beef 牛肉"}, {"cat": "allergy", "yue": "呢個湯底有冇肉／海鮮？", "zh": "這個湯底含肉類或海鮮嗎？", "en": "Does this broth contain meat or seafood?", "ja": "この出汁に肉や魚介は使っていますか？", "jaR": "Kono dashi ni niku ya gyokai wa tsukatte imasu ka?", "tags": "dashi broth 湯底 素"}, {"cat": "allergy", "yue": "我係食素嘅（唔食肉同魚）", "zh": "我是素食者（不吃肉和魚）", "en": "I am vegetarian (no meat or fish)", "ja": "ベジタリアンです（肉と魚は食べません）", "jaR": "Bejitarian desu (niku to sakana wa tabemasen)", "tags": "vegetarian vegan 素食"}, {"cat": "allergy", "yue": "呢樣食物有冇酒精？", "zh": "這個含有酒精嗎？", "en": "Does this contain alcohol?", "ja": "これにアルコールは含まれていますか？", "jaR": "Kore ni arukooru wa fukumarete imasu ka?", "tags": "alcohol 酒 酒精"}, {"cat": "allergy", "yue": "呢個係咪無麩質？", "zh": "這是無麩質的嗎？", "en": "Is this gluten-free?", "ja": "これはグルテンフリーですか？", "jaR": "Kore wa guruten furii desu ka?", "tags": "gluten wheat 小麥 麩質"}, {"cat": "allergy", "yue": "有冇生食？我想全熟", "zh": "請問有生的嗎？我要全熟", "en": "Is anything raw? I'd like it fully cooked", "ja": "生ものは入っていますか？よく火を通してください", "jaR": "Namamono wa haitte imasu ka? Yoku hi wo tooshite kudasai", "tags": "raw cooked 全熟 生食 小朋友"}, {"cat": "allergy", "yue": "小朋友唔食得蜂蜜（1歲以下）", "zh": "一歲以下寶寶不能吃蜂蜜", "en": "No honey, please (for a baby under 1 year old)", "ja": "1歳未満の赤ちゃんがいるので、はちみつは入れないでください", "jaR": "Issai miman no akachan ga iru node, hachimitsu wa irenaide kudasai", "tags": "honey 蜂蜜 bb 嬰兒"}, {"cat": "allergy", "yue": "我食錯嘢敏感發作，需要協助", "zh": "我過敏發作，需要幫忙", "en": "I'm having an allergic reaction and need help", "ja": "アレルギー症状が出ました、助けてください", "jaR": "Arerugii shoujou ga demashita, tasukete kudasai", "tags": "allergy emergency 敏感 發作"}, {"cat": "allergy", "yue": "可唔可以幫我走味精／少鹽？", "zh": "可以少鹽或不要味精嗎？", "en": "Less salt / no MSG, please", "ja": "塩分控えめ／化学調味料なしでお願いします", "jaR": "Enbun hikaeme / kagaku choumiryou nashi de onegai shimasu", "tags": "salt msg 少鹽 味精"}, {"cat": "hotel", "yue": "唔好意思，我想 Check-in（登記入住）", "zh": "我要辦理入住手續", "en": "I'd like to check in, please", "ja": "チェックインをお願いします", "jaR": "Chekku-in wo onegai shimasu", "tags": "check in 入住"}, {"cat": "hotel", "yue": "唔該我想 Check-out（退房）", "zh": "我要辦理退房手續", "en": "I'd like to check out, please", "ja": "チェックアウトをお願いします", "jaR": "Chekku-auto wo onegai shimasu", "tags": "check out 退房"}, {"cat": "hotel", "yue": "我有預訂，呢個係我護照同確認信", "zh": "我有預訂，這是護照和確認單", "en": "I have a reservation; here is my passport and confirmation", "ja": "予約しています。パスポートと予約確認書です", "jaR": "Yoyaku shite imasu. Pasupooto to yoyaku kakuninsho desu", "tags": "reservation booking 預訂 護照"}, {"cat": "hotel", "yue": "我可唔可以早啲寄存行李？", "zh": "我可以先寄放行李嗎？", "en": "Can I store my luggage here?", "ja": "荷物を預かっていただけますか？", "jaR": "Nimotsu wo azukatte itadakemasu ka?", "tags": "luggage bag 寄存 行李"}, {"cat": "hotel", "yue": "唔該，可唔可以遲啲退房？", "zh": "可以延遲退房嗎？", "en": "Is late check-out possible?", "ja": "レイトチェックアウトはできますか？", "jaR": "Reito chekku-auto wa dekimasu ka?", "tags": "late checkout 延遲退房"}, {"cat": "hotel", "yue": "我將房卡鎖咗喺房入面", "zh": "我把房卡鎖在房間裡了", "en": "I locked my key card inside the room", "ja": "ルームキーを部屋に閉じ込めてしまいました", "jaR": "Ruumu kii wo heya ni tojikomete shimaimashita", "tags": "key card 鎖房 房卡"}, {"cat": "hotel", "yue": "唔該畀多兩條毛巾／枕頭／被我", "zh": "請多給我毛巾／枕頭／棉被", "en": "Could I have extra towels / pillows / a blanket?", "ja": "タオル／枕／毛布を追加でお願いします", "jaR": "Taoru / makura / moufu wo tsuika de onegai shimasu", "tags": "towel pillow blanket 毛巾 枕頭 被"}, {"cat": "hotel", "yue": "間房冷氣／暖氣唔著", "zh": "房間的冷氣／暖氣壞了", "en": "The air conditioning / heater isn't working", "ja": "エアコン／暖房が動きません", "jaR": "Eakon / danbou ga ugokimasen", "tags": "ac heater 冷氣 暖氣 壞咗"}, {"cat": "hotel", "yue": "有冇轉插頭可以借？", "zh": "有轉接插頭可以借嗎？", "en": "Do you have a power adapter I can borrow?", "ja": "変換プラグを借りられますか？", "jaR": "Henkan puragu wo kariraremasu ka?", "tags": "adapter plug 轉插 充電"}, {"cat": "hotel", "yue": "可唔可以幫我安排靜少少嘅房（近升降機）？", "zh": "可以安排安靜一點且靠近電梯的房間嗎？", "en": "Could we have a quiet room near the elevator?", "ja": "エレベーターに近い静かな部屋にしていただけますか？", "jaR": "Erebeetaa ni chikai shizuka na heya ni shite itadakemasu ka?", "tags": "quiet elevator 靜 升降機"}, {"cat": "hotel", "yue": "早餐幾點到幾點？喺邊層？", "zh": "早餐時間和樓層在哪裡？", "en": "What time and floor is breakfast?", "ja": "朝食は何時から何時まで、何階ですか？", "jaR": "Choushoku wa nanji kara nanji made, nankai desu ka?", "tags": "breakfast 早餐 樓層"}, {"cat": "hotel", "yue": "酒店有冇投幣洗衣機？", "zh": "飯店有自助洗衣機嗎？", "en": "Is there a coin laundry in the hotel?", "ja": "ホテルにコインランドリーはありますか？", "jaR": "Hoteru ni koin randorii wa arimasu ka?", "tags": "laundry wash 洗衣機 乾衣"}, {"cat": "hotel", "yue": "房入面 Wi-Fi 密碼係咩？", "zh": "房間的 Wi-Fi 密碼是什麼？", "en": "What is the Wi-Fi password?", "ja": "Wi-Fiのパスワードは何ですか？", "jaR": "Wi-Fi no pasuwaado wa nan desu ka?", "tags": "wifi password 密碼"}, {"cat": "hotel", "yue": "唔該可唔可以幫我叫的士去機場？", "zh": "可以幫我叫計程車去機場嗎？", "en": "Could you call a taxi to the airport for me?", "ja": "空港行きのタクシーを呼んでいただけますか？", "jaR": "Kuukou-yuki no takushii wo yonde itadakemasu ka?", "tags": "taxi airport 叫的士"}, {"cat": "hotel", "yue": "今日唔使執房，淨係換毛巾得啦", "zh": "今天不用打掃，只要換毛巾就好", "en": "No housekeeping needed today, just fresh towels please", "ja": "今日は清掃不要です、タオル交換だけお願いします", "jaR": "Kyou wa seisou fuyou desu, taoru koukan dake onegai shimasu", "tags": "housekeeping clean 執房 清潔"}, {"cat": "hotel", "yue": "間房有冇提供 BB 床／床圍？", "zh": "請問有嬰兒床或床圍嗎？", "en": "Do you provide a baby crib / bed guard?", "ja": "ベビーベッドやベッドガードはありますか？", "jaR": "Bebii beddo ya beddo gaado wa arimasu ka?", "tags": "crib guard bb床 床圍"}, {"cat": "hotel", "yue": "可唔可以幫我收住一件寄過嚟嘅包裹？", "zh": "可以幫我代收包裹嗎？", "en": "Can you hold a delivery package for me?", "ja": "私宛の荷物を受け取って預かっていただけますか？", "jaR": "Watashi-ate no nimotsu wo uketotte azukatte itadakemasu ka?", "tags": "package parcel 代收 包裹"}, {"cat": "hotel", "yue": "熱水唔夠熱／去水塞咗", "zh": "熱水不熱／排水孔堵住了", "en": "The hot water isn't working / the drain is clogged", "ja": "お湯が出ません／排水溝が詰まっています", "jaR": "Oyu ga demasen / haisuikou ga tsumatte imasu", "tags": "hot water shower drain 塞 熱水 浴室"}, {"cat": "shopping", "yue": "呢個幾多錢？", "zh": "這個多少錢？", "en": "How much is this?", "ja": "これはいくらですか？", "jaR": "Kore wa ikura desu ka?", "tags": "price cost 價錢 幾錢"}, {"cat": "shopping", "yue": "可唔可以退稅（Tax-free）？", "zh": "這裡可以退稅嗎？", "en": "Is tax-free shopping available here?", "ja": "免税手続きはできますか？", "jaR": "Menzei tetsuzuki wa dekimasu ka?", "tags": "tax free 免稅 退稅"}, {"cat": "shopping", "yue": "退稅櫃檯喺邊？", "zh": "退稅櫃檯在哪裡？", "en": "Where is the tax-free counter?", "ja": "免税カウンターはどこですか？", "jaR": "Menzei kauntaa wa doko desu ka?", "tags": "counter tax 櫃檯 退稅"}, {"cat": "shopping", "yue": "可唔可以試身／試戴？", "zh": "可以試穿／試戴嗎？", "en": "May I try this on?", "ja": "試着してもいいですか？", "jaR": "Shichaku shitemo ii desu ka?", "tags": "try on fit 試身 試穿"}, {"cat": "shopping", "yue": "有冇大啲／細啲嘅碼？", "zh": "有大一點／小一點的尺寸嗎？", "en": "Do you have a larger / smaller size?", "ja": "もっと大きい／小さいサイズはありますか？", "jaR": "Motto ookii / chiisai saizu wa arimasu ka?", "tags": "size 碼 尺寸"}, {"cat": "shopping", "yue": "有冇其他色？", "zh": "有其他顏色嗎？", "en": "Do you have this in another color?", "ja": "他の色はありますか？", "jaR": "Hoka no iro wa arimasu ka?", "tags": "color 顏色"}, {"cat": "shopping", "yue": "有冇全新未開嘅貨？", "zh": "有全新的商品嗎？", "en": "Do you have a brand new one in stock?", "ja": "新しい在庫はありますか？", "jaR": "Atarashii zaiko wa arimasu ka?", "tags": "new stock 新貨 存貨"}, {"cat": "shopping", "yue": "唔該我要個膠袋／紙袋", "zh": "請給我一個袋子", "en": "Could I have a bag, please?", "ja": "袋をいただけますか？", "jaR": "Fukuro wo itadakemasu ka?", "tags": "bag 膠袋 紙袋"}, {"cat": "shopping", "yue": "唔該畀收據／單我", "zh": "請給我收據", "en": "Could I have a receipt, please?", "ja": "レシートをいただけますか？", "jaR": "Reshiito wo itadakemasu ka?", "tags": "receipt 收據 單據"}, {"cat": "shopping", "yue": "可唔可以用信用卡／感應付款？", "zh": "可以刷卡或感應支付嗎？", "en": "Can I pay by credit card / contactless pay?", "ja": "クレジットカードやタッチ決済は使えますか？", "jaR": "Kurejitto kaado ya tacchi kessai wa tsukaemasu ka?", "tags": "card pay apple google 信用卡 碌卡"}, {"cat": "shopping", "yue": "我可唔可以淨係畀現金？", "zh": "我可以付現金嗎？", "en": "Can I pay in cash?", "ja": "現金で払えますか？", "jaR": "Genkin de haraemasu ka?", "tags": "cash 現金"}, {"cat": "shopping", "yue": "有冇得平少少／優惠券？", "zh": "有折扣或優惠券可以用嗎？", "en": "Is there any discount / coupon I can use?", "ja": "割引やクーポンは使えますか？", "jaR": "Waribiki ya kuupon wa tsukaemasu ka?", "tags": "discount coupon 折 優惠"}, {"cat": "shopping", "yue": "你哋幾點關門？", "zh": "請問幾點打烊？", "en": "What time do you close?", "ja": "何時に閉まりますか？", "jaR": "Nanji ni shimarimasu ka?", "tags": "closing hours 關門 營業時間"}, {"cat": "shopping", "yue": "呢件貨有瑕疵，可唔可以換一件？", "zh": "這件商品有瑕疵，可以更換嗎？", "en": "This item is defective; could I exchange it?", "ja": "不良品なので、交換していただけますか？", "jaR": "Furyouhin nanode, koukan shite itadakemasu ka?", "tags": "broken defective exchange 爛 壞 換貨"}, {"cat": "shopping", "yue": "可唔可以幫我包成禮物？", "zh": "可以幫我做禮物包裝嗎？", "en": "Could you gift-wrap this, please?", "ja": "プレゼント用に包んでいただけますか？", "jaR": "Purezento-you ni tsutsunde itadakemasu ka?", "tags": "gift wrap 包裝 禮物"}, {"cat": "shopping", "yue": "呢個可唔可以寄艙／帶上飛機？", "zh": "這個可以託運或帶上飛機嗎？", "en": "Can this be checked in or carried onto a plane?", "ja": "これは機内に持ち込めますか／預けられますか？", "jaR": "Kore wa kinai ni mochikomemasu ka / azukeraremasu ka?", "tags": "flight carry on 飛機 液體 電池"}, {"cat": "shopping", "yue": "我睇下先，唔該", "zh": "我先看看，謝謝", "en": "I'm just looking, thank you", "ja": "見ているだけです、ありがとうございます", "jaR": "Mite iru dake desu, arigatou gozaimasu", "tags": "browse 睇下先"}, {"cat": "shopping", "yue": "可唔可以幫我留貨？我陣間返嚟攞", "zh": "可以幫我保留嗎？我待會回來拿", "en": "Could you hold this for me? I'll come back shortly", "ja": "取り置きしていただけますか？後で戻ります", "jaR": "Torioki shite itadakemasu ka? Ato de modorimasu", "tags": "hold reserve 留貨"}, {"cat": "medical", "yue": "附近邊度有藥房？", "zh": "附近哪裡有藥局？", "en": "Where is the nearest pharmacy?", "ja": "近くに薬局はありますか？", "jaR": "Chikaku ni yakkyoku wa arimasu ka?", "tags": "pharmacy drugstore 藥房 藥局"}, {"cat": "medical", "yue": "我發燒／感覺唔舒服", "zh": "我發燒／身體不舒服", "en": "I have a fever / I don't feel well", "ja": "熱があります／具合が悪いです", "jaR": "Netsu ga arimasu / guai ga warui desu", "tags": "fever sick 發燒 唔舒服"}, {"cat": "medical", "yue": "我頭痛／喉嚨痛", "zh": "我頭痛／喉嚨痛", "en": "I have a headache / sore throat", "ja": "頭が痛い／喉が痛いです", "jaR": "Atama ga itai / nodo ga itai desu", "tags": "headache throat 頭痛 喉嚨痛"}, {"cat": "medical", "yue": "我肚痛／肚瀉", "zh": "我肚子痛／腹瀉", "en": "I have a stomachache / diarrhea", "ja": "お腹が痛い／下痢です", "jaR": "Onaka ga itai / geri desu", "tags": "stomach diarrhea 肚痛 肚瀉"}, {"cat": "medical", "yue": "我咳嗽／傷風流鼻水", "zh": "我咳嗽／感冒流鼻水", "en": "I have a cough / runny nose", "ja": "咳が出ます／鼻水が出ます", "jaR": "Seki ga demasu / hanamizu ga demasu", "tags": "cold cough 咳 感冒 鼻水"}, {"cat": "medical", "yue": "皮膚起紅疹／好痕", "zh": "皮膚出疹／發癢", "en": "I have a rash / it's very itchy", "ja": "発疹が出ています／とてもかゆいです", "jaR": "Hosshin ga dete imasu / totemo kayui desu", "tags": "rash itch 痕 紅疹 過敏"}, {"cat": "medical", "yue": "有冇暈車藥／止痛藥？", "zh": "請問有暈車藥／止痛藥嗎？", "en": "Do you have motion sickness medicine / painkillers?", "ja": "酔い止め薬／痛み止めはありますか？", "jaR": "Yoidome-gusuri / itamidome wa arimasu ka?", "tags": "painkiller motion 暈車 止痛"}, {"cat": "medical", "yue": "有冇退燒貼／探熱針？", "zh": "請問有退熱貼／體溫計嗎？", "en": "Do you have cooling fever patches / a thermometer?", "ja": "冷却シート／体温計はありますか？", "jaR": "Reikyaku shiito / taionkei wa arimasu ka?", "tags": "patch thermometer 退燒貼 探熱針"}, {"cat": "medical", "yue": "有冇膠布同消毒藥水？", "zh": "請問有OK繃和消毒藥水嗎？", "en": "Do you have band-aids and antiseptic?", "ja": "絆創膏と消毒液はありますか？", "jaR": "Bansoukou to shoudokueki wa arimasu ka?", "tags": "bandaid 膠布 消毒 整親"}, {"cat": "medical", "yue": "呢隻藥點樣食／每日幾次？", "zh": "這個藥怎麼吃／每天幾次？", "en": "How should I take this medicine / how many times a day?", "ja": "この薬はどう飲みますか／1日何回ですか？", "jaR": "Kono kusuri wa dou nomimasu ka / ichinichi nankai desu ka?", "tags": "dosage 份量 食藥"}, {"cat": "medical", "yue": "有冇啱小朋友食嘅藥？", "zh": "有適合小孩的藥嗎？", "en": "Do you have medicine suitable for children?", "ja": "子供用の薬はありますか？", "jaR": "Kodomo-you no kusuri wa arimasu ka?", "tags": "kids child medicine 小朋友 兒童藥"}, {"cat": "medical", "yue": "呢隻藥會唔會令人眼瞓？", "zh": "這個藥會讓人想睡嗎？", "en": "Will this medicine make me drowsy?", "ja": "この薬は眠くなりますか？", "jaR": "Kono kusuri wa nemuku narimasu ka?", "tags": "drowsy sleepy 眼瞓"}, {"cat": "medical", "yue": "我需要睇識講英文嘅醫生", "zh": "我需要看會說英語的醫生", "en": "I need to see an English-speaking doctor", "ja": "英語が話せる先生に診てもらいたいです", "jaR": "Eigo ga hanaseru sensei ni mite moraitai desu", "tags": "doctor clinic hospital 醫生 診所 醫院"}, {"cat": "medical", "yue": "請幫我搵最近嘅醫院／診所", "zh": "請幫我找最近的醫院／診所", "en": "Please help me find the nearest hospital / clinic", "ja": "一番近い病院／クリニックを教えてください", "jaR": "Ichiban chikai byouin / kurinikku wo oshiete kudasai", "tags": "hospital 醫院 急症"}, {"cat": "medical", "yue": "我需要醫療診斷書／收據去 claim 保險", "zh": "我需要診斷證明和收據申請保險理賠", "en": "I need a medical certificate and receipt for insurance", "ja": "保険請求用に診断書と領収書が必要です", "jaR": "Hoken seikyuu-you ni shindansho to ryoushuusho ga hitsuyou desu", "tags": "insurance 保險 證明 收據"}, {"cat": "medical", "yue": "我對以下藥物有敏感", "zh": "我對以下藥物過敏", "en": "I am allergic to the following medications", "ja": "次の薬にアレルギーがあります", "jaR": "Tsugi no kusuri ni arerugii ga arimasu", "tags": "drug allergy 藥物敏感"}, {"cat": "medical", "yue": "佢整親腳行唔到", "zh": "他／她扭傷腳無法走路", "en": "They hurt their foot/leg and can't walk", "ja": "足を怪我して歩けません", "jaR": "Ashi wo kega shite arukemasen", "tags": "injury sprain 扭親 跌親"}, {"cat": "medical", "yue": "我嘔／作悶", "zh": "我想吐／噁心", "en": "I'm vomiting / feeling nauseous", "ja": "吐き気があります／嘔吐しています", "jaR": "Hakike ga arimasu / outo shite imasu", "tags": "vomit nausea 嘔 作悶"}, {"cat": "emergency", "yue": "救命！唔該幫幫我！", "zh": "救命！請幫幫我！", "en": "Help! Please help me!", "ja": "助けてください！お願いします！", "jaR": "Tasukete kudasai! Onegai shimasu!", "tags": "help 救命 幫手"}, {"cat": "emergency", "yue": "唔該幫我報警", "zh": "請幫我報警", "en": "Please call the police", "ja": "警察を呼んでください", "jaR": "Keisatsu wo yonde kudasai", "tags": "police 報警 警察 110 999"}, {"cat": "emergency", "yue": "唔該幫我叫救護車", "zh": "請幫我叫救護車", "en": "Please call an ambulance", "ja": "救急車を呼んでください", "jaR": "Kyuukyuusha wo yonde kudasai", "tags": "ambulance 救護車 白車 119"}, {"cat": "emergency", "yue": "火燭啊！", "zh": "失火了！", "en": "Fire!", "ja": "火事です！", "jaR": "Kaji desu!", "tags": "fire 火燭 火警"}, {"cat": "emergency", "yue": "我唔見咗電話", "zh": "我弄丟了手機", "en": "I lost my phone", "ja": "スマートフォンをなくしました", "jaR": "Sumaatofon wo nakushimashita", "tags": "lost phone 手機 電話 唔見"}, {"cat": "emergency", "yue": "我唔見咗銀包", "zh": "我弄丟了錢包", "en": "I lost my wallet", "ja": "財布をなくしました", "jaR": "Saifu wo nakushimashita", "tags": "lost wallet 銀包 錢包 唔見"}, {"cat": "emergency", "yue": "我唔見咗護照", "zh": "我弄丟了護照", "en": "I lost my passport", "ja": "パスポートをなくしました", "jaR": "Pasupooto wo nakushimashita", "tags": "lost passport 護照 唔見"}, {"cat": "emergency", "yue": "我個細路走失咗！", "zh": "我的小孩走失了！", "en": "My child is missing / lost!", "ja": "子供がいなくなりました！", "jaR": "Kodomo ga inaku narimashita!", "tags": "lost child 走失 小朋友 急"}, {"cat": "emergency", "yue": "我畀人偷咗嘢", "zh": "我的東西被偷了", "en": "Something was stolen from me", "ja": "盗難に遭いました", "jaR": "Tounan ni aimashita", "tags": "stolen thief 偷 搶 失竊"}, {"cat": "emergency", "yue": "失物認領處喺邊度？", "zh": "失物招領處在哪裡？", "en": "Where is the lost and found?", "ja": "落とし物センターはどこですか？", "jaR": "Otoshimono sentaa wa doko desu ka?", "tags": "lost and found 失物認領"}, {"cat": "emergency", "yue": "唔該幫我聯絡領事館／大使館", "zh": "請幫我聯絡領事館／大使館", "en": "Please help me contact my embassy / consulate", "ja": "大使館／領事館に連絡するのを手伝ってください", "jaR": "Taishikan / ryoujikan ni renraku suru no wo tetsudatte kudasai", "tags": "embassy consulate 領事館 大使館"}, {"cat": "emergency", "yue": "我需要搵翻譯幫手", "zh": "我需要翻譯協助", "en": "I need an interpreter", "ja": "通訳が必要です", "jaR": "Tsuuyaku ga hitsuyou desu", "tags": "interpreter translate 翻譯"}, {"cat": "emergency", "yue": "唔該可唔可以借你個電話打畀屋企人？", "zh": "可以借我電話聯絡家人嗎？", "en": "Could I borrow a phone to call my family?", "ja": "家族に連絡するために電話を借りられますか？", "jaR": "Kazoku ni renraku suru tame ni denwa wo kariraremasu ka?", "tags": "phone call family 借電話"}, {"cat": "emergency", "yue": "最近嘅警察局喺邊度？", "zh": "最近的警察局在哪裡？", "en": "Where is the nearest police station?", "ja": "一番近い交番／警察署はどこですか？", "jaR": "Ichiban chikai kouban / keisatsusho wa doko desu ka?", "tags": "police station 差館 交番"}, {"cat": "emergency", "yue": "有冇危險？我哋安全未？", "zh": "這裡安全嗎？我們需要疏散嗎？", "en": "Is it safe here? Do we need to evacuate?", "ja": "ここは安全ですか？避難する必要がありますか？", "jaR": "Koko wa anzen desu ka? Hinan suru hitsuyou ga arimasu ka?", "tags": "earthquake tsunami evacuate 地震 安全 疏散"}, {"cat": "emergency", "yue": "我迷咗路，唔該睇下呢個地址", "zh": "我迷路了，請問怎麼去這個地方", "en": "I'm lost; could you look at this address?", "ja": "道に迷いました。この住所を教えていただけますか？", "jaR": "Michi ni mayoimashita. Kono juusho wo oshiete itadakemasu ka?", "tags": "lost 迷路 地址"}];
 
-  // ===== 2. STATE & STORAGE =====
   const $ = (id) => document.getElementById(id);
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const HAS_WEB_SPEECH = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+  // ===== 2. STORAGE & PREFERENCES =====
+  function currentMonthKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
 
   function loadSettings() {
     try {
@@ -717,6 +863,8 @@
         proxyPin: s.proxyPin || '',
         apiKey: s.apiKey || '',
         modelId: s.modelId || DEFAULT_MODEL,
+        smartRouting: s.smartRouting !== false,
+        mediaModelId: s.mediaModelId || DEFAULT_MEDIA_MODEL,
         projectId: s.projectId || DEFAULT_PROJECT,
         locationId: s.locationId || DEFAULT_LOCATION,
         cacheFirst: s.cacheFirst !== false,
@@ -725,7 +873,8 @@
     } catch {
       return {
         endpointMode: 'proxy', proxyUrl: DEFAULT_PROXY_URL, proxyPin: '',
-        apiKey: '', modelId: DEFAULT_MODEL, projectId: DEFAULT_PROJECT,
+        apiKey: '', modelId: DEFAULT_MODEL, smartRouting: true,
+        mediaModelId: DEFAULT_MEDIA_MODEL, projectId: DEFAULT_PROJECT,
         locationId: DEFAULT_LOCATION, cacheFirst: true, autoClearMedia: true
       };
     }
@@ -734,10 +883,89 @@
     localStorage.setItem('ct_settings_v2', JSON.stringify(state.settings));
     updateSettingsBtn();
   }
-  function isConfigured() {
-    const s = state.settings;
-    if (s.endpointMode === 'proxy') return Boolean((s.proxyUrl || '').trim() && (s.proxyPin || '').trim());
-    return Boolean((s.apiKey || '').trim());
+
+  function loadPrefs() {
+    // Smart default: Android with Web Speech defaults to 系統字幕 (false); iOS/others default to Gemini 錄音 (true)
+    const defaultUseGemini = IS_IOS || !HAS_WEB_SPEECH;
+    try {
+      const p = JSON.parse(localStorage.getItem('ct_prefs_v2') || '{}');
+      return {
+        srcLang: LANGS[p.srcLang] ? p.srcLang : 'auto',
+        dstLang: (LANGS[p.dstLang] && p.dstLang !== 'auto') ? p.dstLang : 'english',
+        langA: (LANGS[p.langA] && p.langA !== 'auto') ? p.langA : 'cantonese',
+        langB: (LANGS[p.langB] && p.langB !== 'auto') ? p.langB : 'japanese',
+        useGeminiAudio: typeof p.useGeminiAudio === 'boolean' ? p.useGeminiAudio : defaultUseGemini,
+        autoSpeak: p.autoSpeak !== false,
+        convPron: p.convPron !== false,
+        useConvContext: p.useConvContext !== false,
+        wakeLockEnabled: p.wakeLockEnabled !== false,
+        slowSpeed: p.slowSpeed === true
+      };
+    } catch {
+      return {
+        srcLang: 'auto', dstLang: 'english', langA: 'cantonese', langB: 'japanese',
+        useGeminiAudio: defaultUseGemini, autoSpeak: true, convPron: true,
+        useConvContext: true, wakeLockEnabled: true, slowSpeed: false
+      };
+    }
+  }
+  function savePrefs() {
+    localStorage.setItem('ct_prefs_v2', JSON.stringify({
+      srcLang: state.srcLang,
+      dstLang: state.dstLang,
+      langA: state.langA,
+      langB: state.langB,
+      useGeminiAudio: state.useGeminiAudio,
+      autoSpeak: state.autoSpeak,
+      convPron: state.convPron,
+      useConvContext: state.useConvContext,
+      wakeLockEnabled: state.wakeLockEnabled,
+      slowSpeed: state.slowSpeed
+    }));
+  }
+
+  function loadUsage() {
+    const mk = currentMonthKey();
+    try {
+      const u = JSON.parse(localStorage.getItem('ct_usage_v2') || '{}');
+      if (u.month === mk) {
+        return {
+          month: mk,
+          count: Number(u.count || 0),
+          textCount: Number(u.textCount || 0),
+          mediaCount: Number(u.mediaCount || 0),
+          hkd: Number(u.hkd || 0)
+        };
+      }
+    } catch {}
+    return { month: mk, count: 0, textCount: 0, mediaCount: 0, hkd: 0 };
+  }
+  function recordUsage(costHkd, isMedia) {
+    const mk = currentMonthKey();
+    if (state.usage.month !== mk) {
+      state.usage = { month: mk, count: 0, textCount: 0, mediaCount: 0, hkd: 0 };
+    }
+    state.usage.count += 1;
+    if (isMedia) state.usage.mediaCount += 1;
+    else state.usage.textCount += 1;
+    if (typeof costHkd === 'number' && !Number.isNaN(costHkd)) {
+      state.usage.hkd += costHkd;
+    }
+    localStorage.setItem('ct_usage_v2', JSON.stringify(state.usage));
+    renderUsageDashboard();
+  }
+
+  function loadCustomPhrases() {
+    try {
+      const arr = JSON.parse(localStorage.getItem('ct_custom_phrases_v2') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+  function saveCustomPhrases() {
+    localStorage.setItem('ct_custom_phrases_v2', JSON.stringify(state.customPhrases));
+    updateBadges();
+    renderPhraseCats();
+    renderPhraseList();
   }
 
   function loadCache() {
@@ -757,15 +985,20 @@
     renderCacheList();
   }
 
+  const initPrefs = loadPrefs();
   const state = {
     settings: loadSettings(),
+    usage: loadUsage(),
     cache: loadCache(),
+    customPhrases: loadCustomPhrases(),
     softOffline: false,
+    activeTab: 'translate',
     // Translate tab
-    srcLang: 'auto',
-    dstLang: 'english',
+    srcLang: initPrefs.srcLang,
+    dstLang: initPrefs.dstLang,
     tone: 'natural',
     includePron: false,
+    photoScene: 'general',
     imgBase64: null,
     imgName: '',
     imgSize: 0,
@@ -774,18 +1007,21 @@
     audioName: '',
     audioSize: 0,
     output: { raw:'', orig:'', trans:'', note:'' },
-    // Recorder (shared)
+    // Recorder
     mediaRec: null,
     recChunks: [],
     recTimer: null,
     recSec: 0,
-    recTarget: null, // 'translate' | 'A' | 'B'
+    recTarget: null,
     // Converse tab
-    langA: 'cantonese',
-    langB: 'japanese',
-    useGeminiAudio: true,
-    autoSpeak: true,
-    convPron: true,
+    langA: initPrefs.langA,
+    langB: initPrefs.langB,
+    useGeminiAudio: initPrefs.useGeminiAudio,
+    autoSpeak: initPrefs.autoSpeak,
+    convPron: initPrefs.convPron,
+    useConvContext: initPrefs.useConvContext,
+    wakeLockEnabled: initPrefs.wakeLockEnabled,
+    slowSpeed: initPrefs.slowSpeed,
     flippedB: false,
     convBusy: false,
     speechRec: null,
@@ -798,10 +1034,25 @@
     // Phrasebook & Cache filters
     phraseCat: 'all',
     cacheType: 'all',
-    // Big modal
+    editingPhraseId: null,
+    // Big modal & WakeLock & PWA SW
+    bigOpen: false,
     bigLang: 'english',
-    bigText: ''
+    bigText: '',
+    wakeLock: null,
+    ttsUnlocked: false,
+    swReg: null,
+    waitingSw: null
   };
+
+  function isConfigured() {
+    const s = state.settings;
+    if (s.endpointMode === 'proxy') return Boolean((s.proxyUrl || '').trim() && (s.proxyPin || '').trim());
+    return Boolean((s.apiKey || '').trim());
+  }
+  function allPhrases() {
+    return [...state.customPhrases, ...BUILTIN_PHRASES];
+  }
 
   // ===== 3. HELPERS =====
   function toast(msg) {
@@ -809,7 +1060,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2100);
   }
   function norm(s) { return String(s || '').toLowerCase().replace(/[\u3000\s]+/g, ' ').trim(); }
   function tokens(q) { return norm(q).split(/[\s,，、/]+/).filter(Boolean); }
@@ -842,33 +1093,97 @@
     return '';
   }
 
-  function phraseTextFor(p, langCode) {
-    if (langCode === 'japanese') return [p.ja, p.jaR || ''];
-    if (langCode === 'cantonese') return [p.yue, ''];
-    if (langCode === 'mandarin_tw' || langCode === 'mandarin_cn') return [p.zh, ''];
-    return [p.en, ''];
+  function placeNameHint(langA, langB) {
+    if (langA === 'japanese' || langB === 'japanese') {
+      return '地名辨識提醒：對話或語音好可能涉及日本地名、鐵路車站、景點或餐廳（例如奈良、京都、大阪、新宿、鎌倉、札幌等）；聽到廣東話口語發音時，請按旅遊語境準確辨識，切勿將日本地名強行誤聽成香港或中國地名（例如九龍、羅湖）。';
+    }
+    if (langA === 'english' || langB === 'english') {
+      return '地名辨識提醒：若涉及海外地名、車站或景點，請按實際語境準確辨識，切勿強行猜成香港本地地名。';
+    }
+    return '';
   }
 
-  // ===== 4. TTS =====
+  function phraseTextFor(p, langCode) {
+    if (langCode === 'japanese') return [p.ja || p.en || p.yue, p.jaR || ''];
+    if (langCode === 'cantonese') return [p.yue || p.zh || p.en, ''];
+    if (langCode === 'mandarin_tw' || langCode === 'mandarin_cn') return [p.zh || p.yue || p.en, ''];
+    return [p.en || p.yue || p.ja, ''];
+  }
+
+  // ===== 4. WAKE LOCK (Anti-Sleep) =====
+  async function syncWakeLock() {
+    const needLock = state.bigOpen || (state.activeTab === 'converse' && state.wakeLockEnabled);
+    if (!('wakeLock' in navigator)) return;
+    if (needLock && document.visibilityState === 'visible') {
+      if (!state.wakeLock) {
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          state.wakeLock.addEventListener('release', () => { state.wakeLock = null; });
+        } catch {}
+      }
+    } else if (state.wakeLock) {
+      try { await state.wakeLock.release(); } catch {}
+      state.wakeLock = null;
+    }
+  }
+  document.addEventListener('visibilitychange', () => { syncWakeLock(); });
+
+  // ===== 5. TTS (iOS Unlock + 0.75x Slow Mode) =====
+  function unlockTts() {
+    if (state.ttsUnlocked || !('speechSynthesis' in window)) return;
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      u.rate = 1;
+      window.speechSynthesis.speak(u);
+      state.ttsUnlocked = true;
+    } catch {}
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    if ('onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+  }
+
+  function updateSpeedButtons() {
+    const label = state.slowSpeed ? '🐢 0.75×' : '1×';
+    ['btnSpeedMain', 'btnSpeedConv', 'btnSpeedBig'].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = label;
+      el.classList.toggle('btn-speed-on', state.slowSpeed);
+      if (el.classList.contains('chip')) el.classList.toggle('active', state.slowSpeed);
+    });
+  }
+  function toggleSpeed() {
+    state.slowSpeed = !state.slowSpeed;
+    savePrefs();
+    updateSpeedButtons();
+    toast(state.slowSpeed ? '已轉為慢速朗讀（0.75×）' : '已恢復正常語速（1×）');
+  }
+
   function speakText(text, langCode) {
     const clean = String(text || '').trim();
     if (!clean || !('speechSynthesis' in window)) {
       toast('此瀏覽器不支援語音朗讀');
       return;
     }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(clean);
-    const locale = (LANGS[langCode] || LANGS.english).locale;
-    u.lang = locale;
-    u.rate = 0.96;
-    const voices = window.speechSynthesis.getVoices();
-    const match = voices.find(v => v.lang && v.lang.toLowerCase().replace('_','-') === locale.toLowerCase())
-      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(locale.split('-')[0].toLowerCase()));
-    if (match) u.voice = match;
-    window.speechSynthesis.speak(u);
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      const locale = (LANGS[langCode] || LANGS.english).locale;
+      u.lang = locale;
+      u.rate = state.slowSpeed ? 0.72 : 0.96;
+      const voices = window.speechSynthesis.getVoices();
+      const match = voices.find(v => v.lang && v.lang.toLowerCase().replace('_','-') === locale.toLowerCase())
+        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(locale.split('-')[0].toLowerCase()));
+      if (match) u.voice = match;
+      window.speechSynthesis.speak(u);
+    } catch {}
   }
 
-  // ===== 5. GEMINI / CLOUDFLARE WORKER API =====
+  // ===== 6. GEMINI / CLOUDFLARE WORKER API (with Smart Model Routing) =====
   function calcCostHkd(model, usage, hasAudio) {
     const price = MODEL_PRICING[model];
     if (!price || !usage) return null;
@@ -892,7 +1207,10 @@
 
   async function callGemini(parts, hasAudio, hasMedia) {
     const s = state.settings;
-    const model = (s.modelId || DEFAULT_MODEL).trim();
+    const model = (hasMedia && s.smartRouting)
+      ? ((s.mediaModelId || DEFAULT_MEDIA_MODEL).trim())
+      : ((s.modelId || DEFAULT_MODEL).trim());
+
     let url = '';
     const headers = { 'Content-Type': 'application/json' };
     let payload;
@@ -950,10 +1268,13 @@
     const text = resParts.filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text).join('').trim();
     if (!text) throw new Error(cand?.finishReason ? `API 未回傳文字（${cand.finishReason}）` : 'API 冇回傳翻譯文字');
 
-    return { text, costHkd: calcCostHkd(model, data.usageMetadata, hasAudio), elapsedSec };
+    const costHkd = calcCostHkd(model, data.usageMetadata, hasAudio);
+    recordUsage(costHkd || 0, hasMedia);
+    const modelTag = (MODEL_PRICING[model] && MODEL_PRICING[model].tag) || model;
+    return { text, costHkd, elapsedSec, model, modelTag };
   }
 
-  // ===== 6. CACHE OPERATIONS =====
+  // ===== 7. CACHE & PHRASE SEARCH =====
   function upsertCache({ kind, srcLang, dstLang, tone, notes, src, restoreText, dst }) {
     const key = norm(restoreText || src);
     const isDedup = kind === '文字' || kind === '💬 對話';
@@ -1014,13 +1335,14 @@
 
   function searchPhrases(q, catId = 'all') {
     const toks = tokens(q), fullQ = norm(q);
+    const list = allPhrases();
     const out = [];
-    for (const p of OFFLINE_PHRASES) {
+    for (const p of list) {
       if (catId !== 'all' && p.cat !== catId) continue;
-      if (!toks.length) { out.push([p, 1]); continue; }
+      if (!toks.length) { out.push([p, p.isCustom ? 5 : 1]); continue; }
       const hay = norm(`${p.yue} ${p.zh} ${p.en} ${p.ja} ${p.jaR} ${p.tags}`);
       if (!toks.every(t => hay.includes(t))) continue;
-      let sc = 0;
+      let sc = p.isCustom ? 8 : 0;
       if (norm(p.yue).includes(fullQ) || norm(p.zh).includes(fullQ)) sc += 20;
       if (norm(p.en).includes(fullQ) || norm(p.ja).includes(fullQ)) sc += 15;
       if (norm(p.tags).includes(fullQ)) sc += 10;
@@ -1030,7 +1352,7 @@
     return out.map(x => x[0]);
   }
 
-  // ===== 7. AUDIO RECORDING (iOS Safari + Android Chrome) =====
+  // ===== 8. AUDIO RECORDING (Noise Suppression + Echo Cancellation) =====
   function pickRecorderMime() {
     if (typeof MediaRecorder === 'undefined') return '';
     const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/aac'];
@@ -1046,7 +1368,14 @@
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
       const mime = pickRecorderMime();
       const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       state.mediaRec = rec;
@@ -1081,7 +1410,7 @@
           state.mediaRec.stop();
         }
       }, 1000);
-    } catch (e) {
+    } catch {
       onErr('未獲麥克風權限或啟動失敗，請喺瀏覽器設定允許麥克風。');
     }
   }
@@ -1092,7 +1421,7 @@
     }
   }
 
-  // ===== 8. TRANSLATE TAB LOGIC =====
+  // ===== 9. TRANSLATE TAB LOGIC =====
   function showStatus(msg, type = 'ok', showForceBtn = false) {
     const box = $('statusBox');
     if (!msg) { box.className = 'status-box'; box.innerHTML = ''; return; }
@@ -1126,12 +1455,19 @@
     $('btnCopy').disabled = disabled;
   }
 
+  function updatePhotoSceneUI() {
+    $('photoSceneChips').querySelectorAll('[data-scene]').forEach(b => {
+      b.classList.toggle('active', b.dataset.scene === state.photoScene);
+    });
+  }
+
   function clearMedia() {
-    state.imgBase64 = null; state.imgName = ''; state.imgSize = 0;
+    state.imgBase64 = null; state.imgName = ''; state.imgSize = 0; state.photoScene = 'general';
     state.audioBase64 = null; state.audioMime = ''; state.audioName = ''; state.audioSize = 0;
     $('imgPreviewBox').classList.add('hidden');
     $('audioPreviewBox').classList.add('hidden');
     $('fileCam').value = ''; $('fileGallery').value = ''; $('fileAudio').value = '';
+    updatePhotoSceneUI();
   }
 
   function resetForNewMedia(label) {
@@ -1140,7 +1476,7 @@
     $('metaSummary').textContent = '—';
     $('fallbackBox').classList.add('hidden');
     renderOutput();
-    showStatus(`已載入新${label}，撳「立即翻譯」開始辨識`, 'ok');
+    showStatus(`已載入新${label}，可揀場景或直接撳「立即翻譯」`, 'ok');
   }
 
   function handleImageFile(file) {
@@ -1192,7 +1528,7 @@
     }
     for (const p of pHits) {
       const [txt, rom] = phraseTextFor(p, state.dstLang);
-      html += `<div class="lang-box"><strong>${escHtml(txt)}</strong><div class="muted">句庫 · ${escHtml(p.yue)}</div>
+      html += `<div class="lang-box"><strong>${escHtml(txt)}</strong><div class="muted">${p.isCustom ? '⭐ 自訂句' : '句庫'} · ${escHtml(p.yue)}</div>
         <div class="row" style="margin-top:4px;gap:6px;">
           <button class="btn btn-sm" data-fb-speak="${escHtml(txt)}">🔊 朗讀</button>
           <button class="btn btn-sm" data-fb-big="${escHtml(txt)}" data-fb-src="${escHtml(p.yue)}" data-fb-rom="${escHtml(rom)}">🖥️ 大字</button>
@@ -1207,7 +1543,7 @@
       };
     });
     box.querySelectorAll('[data-fb-speak]').forEach(el => {
-      el.onclick = () => speakText(el.dataset.fbSpeak, state.dstLang);
+      el.onclick = () => { unlockTts(); speakText(el.dataset.fbSpeak, state.dstLang); };
     });
     box.querySelectorAll('[data-fb-big]').forEach(el => {
       el.onclick = () => openBigModal(el.dataset.fbBig, state.dstLang, el.dataset.fbSrc, el.dataset.fbRom);
@@ -1215,6 +1551,7 @@
   }
 
   async function doTranslate(bypassCache = false) {
+    unlockTts();
     if (state.recTarget === 'translate') { toast('請先停止錄音'); return; }
     const text = $('inputText').value.trim();
     const hasImg = Boolean(state.imgBase64);
@@ -1276,9 +1613,14 @@
     ];
     const g = langGuidance(state.dstLang);
     if (g) promptLines.push(g);
+    const ph = placeNameHint(state.srcLang, state.dstLang);
+    if (ph && hasAud) promptLines.push(ph);
 
     if (hasImg || hasAud) {
       promptLines.push(`任務：請準確辨識${hasImg ? '附帶圖片' : '附帶音訊'}內容並翻譯成目標語言。`);
+      if (hasImg && PHOTO_SCENES[state.photoScene] && PHOTO_SCENES[state.photoScene].rule) {
+        promptLines.push(PHOTO_SCENES[state.photoScene].rule);
+      }
       if (text) promptLines.push(`補充指示：${text}`);
       promptLines.push('輸出格式（直接跟標籤輸出，唔好加多餘開場白或 Markdown 星號）：\n【原文】\n（準確轉寫重點原文；中英夾雜如實保留英文）\n\n【翻譯】\n（目標語言翻譯；條目或餐牌請保持清晰分行）');
       if (wantPron) {
@@ -1302,7 +1644,8 @@
     try {
       const res = await callGemini(parts, hasAud, hasImg || hasAud);
       const parsed = parseTranslation(res.text);
-      const kind = hasImg ? '📷 圖片' : (hasAud ? '🎙️ 音訊' : '文字');
+      const sceneTag = (hasImg && state.photoScene !== 'general') ? `(${PHOTO_SCENES[state.photoScene].label})` : '';
+      const kind = hasImg ? `📷 圖片${sceneTag}` : (hasAud ? '🎙️ 音訊' : '文字');
       const srcSummary = (hasImg || hasAud) ? `${kind}${text ? '：' + text : ''}` : text;
 
       upsertCache({
@@ -1312,7 +1655,7 @@
 
       state.output = parsed;
       const hkd = fmtHkd(res.costHkd);
-      $('metaSummary').textContent = `${res.elapsedSec.toFixed(2)}s${hkd ? ' · ' + hkd : ''}`;
+      $('metaSummary').textContent = `${res.elapsedSec.toFixed(2)}s · ${res.modelTag}${hkd ? ' · ' + hkd : ''}`;
       renderOutput();
 
       if ((hasImg || hasAud) && state.settings.autoClearMedia) {
@@ -1348,6 +1691,7 @@
   function loadCacheItemToTranslate(it) {
     state.srcLang = LANGS[it.srcLang] ? it.srcLang : 'auto';
     state.dstLang = LANGS[it.dstLang] && it.dstLang !== 'auto' ? it.dstLang : 'english';
+    savePrefs();
     $('srcLang').value = state.srcLang;
     $('dstLang').value = state.dstLang;
     clearMedia();
@@ -1361,7 +1705,16 @@
     renderPhraseList();
   }
 
-  // ===== 9. CONVERSE TAB LOGIC =====
+  // ===== 10. CONVERSE TAB LOGIC (with Context Memory + Persisted Voice Mode) =====
+  function renderConvOptionsUI() {
+    $('modeGeminiAudio').classList.toggle('active', state.useGeminiAudio);
+    $('modeWebSpeech').classList.toggle('active', !state.useGeminiAudio);
+    $('chipAutoSpeak').classList.toggle('active', state.autoSpeak);
+    $('chipConvPron').classList.toggle('active', state.convPron);
+    $('chipConvContext').classList.toggle('active', state.useConvContext);
+    $('chipWakeLock').classList.toggle('active', state.wakeLockEnabled);
+  }
+
   function renderConvPanels() {
     const lA = LANGS[state.langA], lB = LANGS[state.langB];
     $('convInputA').placeholder = lA.hint;
@@ -1376,7 +1729,6 @@
       $('btnMicB').classList.remove('rec');
     }
 
-    // Display A
     const dA = $('convDstA');
     if (state.convA.dst) { dA.textContent = state.convA.dst; dA.classList.remove('placeholder'); }
     else { dA.textContent = lA.ph; dA.classList.add('placeholder'); }
@@ -1387,7 +1739,6 @@
     $('btnSpeakA').disabled = !state.convA.dst;
     $('btnBigA').disabled = !state.convA.dst;
 
-    // Display B
     const dB = $('convDstB');
     if (state.convB.dst) { dB.textContent = state.convB.dst; dB.classList.remove('placeholder'); }
     else { dB.textContent = lB.ph; dB.classList.add('placeholder'); }
@@ -1426,6 +1777,7 @@
     `).join('');
     list.querySelectorAll('[data-turn-speak]').forEach(b => {
       b.onclick = () => {
+        unlockTts();
         const t = state.convTurns[Number(b.dataset.turnSpeak)];
         if (t) speakText(t.dst, t.dstLang);
       };
@@ -1446,6 +1798,7 @@
   }
 
   async function processConvTurn(speakerSide, { text = '', audioBase64 = null, audioMime = '' } = {}) {
+    unlockTts();
     if (state.convBusy) return;
     const targetSide = speakerSide === 'A' ? 'B' : 'A';
     const srcLang = speakerSide === 'A' ? state.langA : state.langB;
@@ -1457,8 +1810,10 @@
 
     showConvNotice('');
     const wantPron = state.convPron && LANGS[dstLang].pron;
+    const useCtx = state.useConvContext && state.convTurns.length > 0;
 
-    if (!hasAud && (state.settings.cacheFirst || isOffline())) {
+    // Use cache when offline, or when no multi-turn context is active
+    if (!hasAud && (isOffline() || (state.settings.cacheFirst && !useCtx))) {
       const hit = findExactCache(clean, dstLang, 'natural', wantPron, true)
         || (isOffline() ? findExactCache(clean, dstLang, 'natural', false, false) : null);
       if (hit) {
@@ -1503,7 +1858,17 @@
       ];
       const g = langGuidance(dstLang);
       if (g) lines.push(g);
-      lines.push(hasAud ? '請準確轉寫錄音內容並翻譯成目標語言。' : `說話原文：\n${clean}`);
+      const ph = placeNameHint(srcLang, dstLang);
+      if (ph) lines.push(ph);
+
+      if (useCtx) {
+        const recent = state.convTurns.slice(-3)
+          .map(t => `- [${LANGS[t.srcLang].short}→${LANGS[t.dstLang].short}] ${t.orig} => ${t.dst}`)
+          .join('\n');
+        lines.push(`近期對話上下文（僅供理解代名詞、地名與語氣，切勿重複翻譯舊句）：\n${recent}`);
+      }
+
+      lines.push(hasAud ? '請準確轉寫最新一段錄音內容並翻譯成目標語言。' : `最新一句說話原文：\n${clean}`);
       lines.push('輸出格式（嚴格跟以下標籤，唔好加多餘前言或星號）：\n【原文】\n（說話原文）\n【翻譯】\n（目標語言翻譯）');
       if (wantPron) lines.push(dstLang === 'japanese' ? '【讀音】\n（日文平假名／羅馬音）' : '【讀音】\n（廣東話粵拼 Jyutping）');
       parts.push({ text: lines.join('\n') });
@@ -1531,6 +1896,7 @@
   }
 
   function handleConvMic(side) {
+    unlockTts();
     if (state.convBusy) return;
     showConvNotice('');
     if (state.recTarget === 'A' || state.recTarget === 'B') { stopRecording(); return; }
@@ -1543,7 +1909,7 @@
     if (!state.useGeminiAudio) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        showConvNotice('此瀏覽器不支援系統語音字幕，請轉用「Gemini 錄音（最準）」。');
+        showConvNotice('此瀏覽器不支援系統語音字幕，請喺選項轉用「Gemini 錄音（高質）」。');
         return;
       }
       const sr = new SR();
@@ -1595,11 +1961,12 @@
     );
   }
 
-  // ===== 10. PHRASEBOOK & CACHE RENDERERS =====
+  // ===== 11. PHRASEBOOK + CUSTOM PHRASES =====
   function renderPhraseCats() {
+    const all = allPhrases();
     const box = $('phraseCats');
     box.innerHTML = PHRASE_CATEGORIES.map(c => {
-      const cnt = c.id === 'all' ? OFFLINE_PHRASES.length : OFFLINE_PHRASES.filter(p => p.cat === c.id).length;
+      const cnt = c.id === 'all' ? all.length : all.filter(p => p.cat === c.id).length;
       return `<button class="chip ${state.phraseCat === c.id ? 'active' : ''}" data-cat="${c.id}">${escHtml(c.label)} (${cnt})</button>`;
     }).join('');
     box.querySelectorAll('[data-cat]').forEach(b => {
@@ -1612,36 +1979,81 @@
     return c ? c.label : id;
   }
 
+  function openPhraseModal(editItem = null) {
+    state.editingPhraseId = editItem ? editItem.id : null;
+    $('phraseModalTitle').textContent = editItem ? '✏️ 編輯自訂常用句' : '⭐ 新增離線常用句';
+    $('cpYue').value = editItem ? (editItem.yue || '') : '';
+    $('cpZh').value = editItem ? (editItem.zh || '') : '';
+    $('cpEn').value = editItem ? (editItem.en || '') : '';
+    $('cpJa').value = editItem ? (editItem.ja || '') : '';
+    $('cpJaR').value = editItem ? (editItem.jaR || '') : '';
+    $('cpTags').value = editItem ? (editItem.tags || '') : '';
+    $('phraseModal').classList.add('show');
+  }
+
+  async function aiFillCustomPhrase() {
+    const yue = $('cpYue').value.trim();
+    if (!yue) { toast('請先輸入廣東話句子'); return; }
+    if (isOffline() || !isConfigured()) { toast('需要連線同填妥設定先可以用 AI 補齊'); return; }
+    const btn = $('btnAiFillPhrase');
+    btn.disabled = true; btn.textContent = '補齊中…';
+    try {
+      const prompt = [
+        '請將以下廣東話常用句翻譯成自然書面中文（繁體）、英文、日文及日文羅馬音，只輸出純 JSON（唔好加 Markdown 代碼塊或額外文字）：',
+        '{"zh":"...","en":"...","ja":"...","jaR":"..."}',
+        `廣東話：${yue}`
+      ].join('\n');
+      const res = await callGemini([{ text: prompt }], false, false);
+      const m = res.text.match(/\{[\s\S]*\}/);
+      const obj = JSON.parse(m ? m[0] : res.text);
+      if (obj.zh && !$('cpZh').value.trim()) $('cpZh').value = obj.zh;
+      if (obj.en && !$('cpEn').value.trim()) $('cpEn').value = obj.en;
+      if (obj.ja && !$('cpJa').value.trim()) $('cpJa').value = obj.ja;
+      if (obj.jaR && !$('cpJaR').value.trim()) $('cpJaR').value = obj.jaR;
+      toast('已用 AI 自動補齊');
+    } catch (e) {
+      toast(`補齊失敗：${e.message}`);
+    } finally {
+      btn.disabled = false; btn.textContent = '✨ AI 補齊';
+    }
+  }
+
   function renderPhraseList() {
     const q = $('phraseSearch').value;
+    const all = allPhrases();
     const list = searchPhrases(q, state.phraseCat);
-    $('phraseMeta').textContent = `${list.length} / ${OFFLINE_PHRASES.length} 句（全離線）`;
+    $('phraseMeta').textContent = `${list.length} / ${all.length} 句（全離線 · 含自訂 ${state.customPhrases.length} 句）`;
     const box = $('phraseList');
     if (!list.length) {
-      box.innerHTML = '<div class="muted" style="text-align:center;padding:30px;">搵唔到相關常用句</div>';
+      box.innerHTML = `<div class="muted" style="text-align:center;padding:30px;">${state.phraseCat === 'custom' ? '未有自訂常用句，撳右上角「＋ 自訂」新增！' : '搵唔到相關常用句'}</div>`;
       return;
     }
     box.innerHTML = list.map((p, idx) => {
-      const [tTxt, tRom] = phraseTextFor(p, state.dstLang);
       return `<div class="card" style="padding:11px;margin-bottom:8px;">
-        <span class="badge">${escHtml(catLabel(p.cat))}</span>
+        <div class="row-between">
+          <span class="badge ${p.isCustom ? 'custom' : ''}">${escHtml(catLabel(p.cat))}</span>
+          ${p.isCustom ? `<div class="row" style="gap:4px;">
+            <button class="btn btn-sm" style="padding:3px 7px;" data-p-edit="${escHtml(p.id)}">✏️</button>
+            <button class="btn btn-sm btn-danger" style="padding:3px 7px;" data-p-del="${escHtml(p.id)}">🗑️</button>
+          </div>` : ''}
+        </div>
         <div style="font-size:16px;font-weight:700;margin-top:5px;">${escHtml(p.yue)}</div>
-        <div class="muted">${escHtml(p.zh)}</div>
-        <div class="lang-box ${state.dstLang==='english'?'hl':''}"><span class="lang-tag">EN</span>${escHtml(p.en)}</div>
-        <div class="lang-box ${state.dstLang==='japanese'?'hl':''}">
+        ${p.zh ? `<div class="muted">${escHtml(p.zh)}</div>` : ''}
+        ${p.en ? `<div class="lang-box ${state.dstLang==='english'?'hl':''}"><span class="lang-tag">EN</span>${escHtml(p.en)}</div>` : ''}
+        ${p.ja ? `<div class="lang-box ${state.dstLang==='japanese'?'hl':''}">
           <div><span class="lang-tag">JA</span>${escHtml(p.ja)}</div>
           ${p.jaR ? `<div class="muted" style="font-size:11px;margin-top:2px;">${escHtml(p.jaR)}</div>` : ''}
-        </div>
+        </div>` : ''}
         <div class="chips" style="margin-top:8px;">
-          <button class="btn btn-sm" data-p-en="${idx}">🔊 EN</button>
-          <button class="btn btn-sm" data-p-ja="${idx}">🔊 JA</button>
+          ${p.en ? `<button class="btn btn-sm" data-p-en="${idx}">🔊 EN</button>` : ''}
+          ${p.ja ? `<button class="btn btn-sm" data-p-ja="${idx}">🔊 JA</button>` : ''}
           <button class="btn btn-sm" data-p-big="${idx}">🖥️ 大字</button>
           <button class="btn btn-sm" data-p-cp="${idx}">📋 複製</button>
         </div>
       </div>`;
     }).join('');
-    box.querySelectorAll('[data-p-en]').forEach(b => b.onclick = () => speakText(list[b.dataset.pEn].en, 'english'));
-    box.querySelectorAll('[data-p-ja]').forEach(b => b.onclick = () => speakText(list[b.dataset.pJa].ja, 'japanese'));
+    box.querySelectorAll('[data-p-en]').forEach(b => b.onclick = () => { unlockTts(); speakText(list[b.dataset.pEn].en, 'english'); });
+    box.querySelectorAll('[data-p-ja]').forEach(b => b.onclick = () => { unlockTts(); speakText(list[b.dataset.pJa].ja, 'japanese'); });
     box.querySelectorAll('[data-p-big]').forEach(b => b.onclick = () => {
       const p = list[b.dataset.pBig];
       const [txt, rom] = phraseTextFor(p, state.dstLang);
@@ -1653,8 +2065,18 @@
       navigator.clipboard?.writeText(txt);
       toast('已複製句子');
     });
+    box.querySelectorAll('[data-p-edit]').forEach(b => b.onclick = () => {
+      const it = state.customPhrases.find(x => x.id === b.dataset.pEdit);
+      if (it) openPhraseModal(it);
+    });
+    box.querySelectorAll('[data-p-del]').forEach(b => b.onclick = () => {
+      state.customPhrases = state.customPhrases.filter(x => x.id !== b.dataset.pDel);
+      saveCustomPhrases();
+      toast('已刪除自訂常用句');
+    });
   }
 
+  // ===== 12. CACHE TAB =====
   function renderCacheTypeChips() {
     const types = [['all','全部'],['pinned','⭐ 收藏'],['text','文字'],['conv','對話'],['image','圖片'],['audio','音訊']];
     const box = $('cacheTypeChips');
@@ -1747,8 +2169,9 @@
     $('btnMoreCache').onclick = () => switchTab('cache');
   }
 
-  // ===== 11. MODALS & NAVIGATION =====
+  // ===== 13. MODALS, SETTINGS & USAGE DASHBOARD =====
   function openBigModal(main, langCode, src = '', rom = '') {
+    state.bigOpen = true;
     state.bigText = main;
     state.bigLang = langCode;
     const len = main.length;
@@ -1761,6 +2184,15 @@
     $('bigSrc').classList.toggle('hidden', !src);
     $('bigBody').classList.remove('flipped');
     $('bigModal').classList.add('show');
+    syncWakeLock();
+  }
+
+  function renderUsageDashboard() {
+    const u = state.usage;
+    $('usageMonthTitle').textContent = `📊 ${u.month} 用量估算`;
+    $('usageHkdVal').textContent = `HK$${u.hkd < 0.01 && u.hkd > 0 ? u.hkd.toFixed(5) : u.hkd.toFixed(3)}`;
+    $('usageCntVal').textContent = `${u.count} 次`;
+    $('usageSubVal').textContent = `文字 ${u.textCount} 次 · 圖片／音訊 ${u.mediaCount} 次（快取與離線句庫不計費）`;
   }
 
   function updateSettingsModeFields() {
@@ -1770,19 +2202,11 @@
     $('projectFields').classList.toggle('hidden', mode !== 'project');
   }
 
-  function openSettings() {
-    const s = state.settings;
-    $('setEndpointMode').value = s.endpointMode;
-    $('setProxyUrl').value = s.proxyUrl;
-    $('setProxyPin').value = s.proxyPin;
-    $('setApiKey').value = s.apiKey;
-    $('setProjectId').value = s.projectId;
-    $('setLocationId').value = s.locationId;
-    $('setModelId').value = s.modelId;
-    $('proxyTestMsg').textContent = '';
-    updateSettingsModeFields();
-    updateModelPresetChips();
-    $('settingsModal').classList.add('show');
+  function updateSmartRoutingUI(enabled) {
+    const chip = $('chipSmartRouting');
+    chip.classList.toggle('active', enabled);
+    chip.textContent = enabled ? '已開啟' : '已關閉';
+    $('mediaModelBox').classList.toggle('hidden', !enabled);
   }
 
   function updateModelPresetChips() {
@@ -1790,6 +2214,30 @@
     $('modelPresets').querySelectorAll('[data-model]').forEach(b => {
       b.classList.toggle('active', b.dataset.model === cur);
     });
+    const mcur = $('setMediaModelId').value.trim();
+    $('mediaModelPresets').querySelectorAll('[data-mmodel]').forEach(b => {
+      b.classList.toggle('active', b.dataset.mmodel === mcur);
+    });
+  }
+
+  let draftSmartRouting = true;
+  function openSettings() {
+    const s = state.settings;
+    draftSmartRouting = s.smartRouting;
+    $('setEndpointMode').value = s.endpointMode;
+    $('setProxyUrl').value = s.proxyUrl;
+    $('setProxyPin').value = s.proxyPin;
+    $('setApiKey').value = s.apiKey;
+    $('setProjectId').value = s.projectId;
+    $('setLocationId').value = s.locationId;
+    $('setModelId').value = s.modelId;
+    $('setMediaModelId').value = s.mediaModelId;
+    $('proxyTestMsg').textContent = '';
+    renderUsageDashboard();
+    updateSettingsModeFields();
+    updateSmartRoutingUI(draftSmartRouting);
+    updateModelPresetChips();
+    $('settingsModal').classList.add('show');
   }
 
   function updateSettingsBtn() {
@@ -1808,7 +2256,7 @@
   }
 
   function updateBadges() {
-    $('badgePhrase').textContent = OFFLINE_PHRASES.length;
+    $('badgePhrase').textContent = allPhrases().length;
     const bc = $('badgeCache');
     bc.textContent = state.cache.length;
     bc.classList.toggle('hidden', state.cache.length === 0);
@@ -1825,11 +2273,47 @@
   }
 
   function switchTab(tab) {
+    state.activeTab = tab;
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    syncWakeLock();
   }
 
-  // ===== 12. INIT & EVENTS =====
+  // ===== 14. PWA SERVICE WORKER AUTO-UPDATE =====
+  function showUpdateBanner(worker) {
+    state.waitingSw = worker;
+    $('pwaUpdateBar').classList.add('show');
+  }
+
+  function setupServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      state.swReg = reg;
+      if (reg.waiting) showUpdateBanner(reg.waiting);
+
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdateBanner(nw);
+          }
+        });
+      });
+
+      // Check for updates periodically when online
+      window.addEventListener('online', () => { reg.update().catch(() => {}); });
+    }).catch(() => {});
+  }
+
+  // ===== 15. INIT & EVENTS =====
   function fillSelect(el, keys, val) {
     el.innerHTML = keys.map(k => `<option value="${k}">${LANGS[k].label}</option>`).join('');
     el.value = val;
@@ -1845,14 +2329,23 @@
     document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
     document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => switchTab(b.dataset.goto));
 
+    // PWA Update button
+    $('btnApplyUpdate').onclick = () => {
+      if (state.waitingSw) {
+        state.waitingSw.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        window.location.reload();
+      }
+    };
+
     // Network
     window.addEventListener('online', () => { state.softOffline = false; updateNetUI(); });
     window.addEventListener('offline', () => updateNetUI());
     $('netPill').onclick = () => { state.softOffline = false; updateNetUI(); toast(isOffline() ? '目前離線' : '網絡正常'); };
 
     // Translate tab events
-    $('srcLang').onchange = (e) => { state.srcLang = e.target.value; };
-    $('dstLang').onchange = (e) => { state.dstLang = e.target.value; renderOutput(); renderPhraseList(); };
+    $('srcLang').onchange = (e) => { state.srcLang = e.target.value; savePrefs(); };
+    $('dstLang').onchange = (e) => { state.dstLang = e.target.value; savePrefs(); renderOutput(); renderPhraseList(); };
     $('btnSwap').onclick = () => {
       const oldSrc = state.srcLang, oldDst = state.dstLang;
       if (oldSrc === 'auto') {
@@ -1861,6 +2354,7 @@
       } else {
         state.srcLang = oldDst; state.dstLang = oldSrc;
       }
+      savePrefs();
       $('srcLang').value = state.srcLang; $('dstLang').value = state.dstLang;
       if (state.output.trans) {
         $('inputText').value = state.output.trans;
@@ -1890,8 +2384,12 @@
     };
     $('btnClearImg').onclick = clearMedia;
     $('btnClearAudio').onclick = clearMedia;
+    $('photoSceneChips').querySelectorAll('[data-scene]').forEach(b => {
+      b.onclick = () => { state.photoScene = b.dataset.scene; updatePhotoSceneUI(); };
+    });
 
     $('btnRec').onclick = () => {
+      unlockTts();
       if (state.recTarget === 'translate') { stopRecording(); return; }
       startRecording(
         'translate', 120,
@@ -1927,7 +2425,10 @@
       window.open(u.toString(), '_blank', 'noopener');
     };
 
-    $('btnSpeak').onclick = () => speakText(state.output.trans, state.dstLang);
+    $('btnSpeak').onclick = () => { unlockTts(); speakText(state.output.trans, state.dstLang); };
+    $('btnSpeedMain').onclick = toggleSpeed;
+    $('btnSpeedConv').onclick = toggleSpeed;
+    $('btnSpeedBig').onclick = toggleSpeed;
     $('btnBig').onclick = () => openBigModal(state.output.trans, state.dstLang, state.output.orig || $('inputText').value.trim(), state.output.note);
     $('btnCopy').onclick = () => { navigator.clipboard?.writeText(state.output.trans); toast('已複製譯文'); };
     $('btnClearAll').onclick = () => {
@@ -1939,27 +2440,24 @@
     $('toggleRecent').onclick = () => { $('recentList').classList.toggle('hidden'); renderRecent(); };
 
     // Converse tab events
-    $('convLangA').onchange = (e) => { state.langA = e.target.value; renderConvPanels(); };
-    $('convLangB').onchange = (e) => { state.langB = e.target.value; renderConvPanels(); };
+    $('convLangA').onchange = (e) => { state.langA = e.target.value; savePrefs(); renderConvPanels(); };
+    $('convLangB').onchange = (e) => { state.langB = e.target.value; savePrefs(); renderConvPanels(); };
     $('btnFlipB').onclick = () => { state.flippedB = !state.flippedB; renderConvPanels(); };
     $('btnConvSwap').onclick = () => {
       const t = state.langA; state.langA = state.langB; state.langB = t;
+      savePrefs();
       $('convLangA').value = state.langA; $('convLangB').value = state.langB;
       renderConvPanels();
     };
     $('btnConvMute').onclick = () => { window.speechSynthesis?.cancel(); toast('已靜音'); };
     $('btnConvOpts').onclick = () => $('convOptsBox').classList.toggle('hidden');
     $('btnConvLog').onclick = () => $('convLogBox').classList.toggle('hidden');
-    $('modeGeminiAudio').onclick = () => {
-      state.useGeminiAudio = true;
-      $('modeGeminiAudio').classList.add('active'); $('modeWebSpeech').classList.remove('active');
-    };
-    $('modeWebSpeech').onclick = () => {
-      state.useGeminiAudio = false;
-      $('modeWebSpeech').classList.add('active'); $('modeGeminiAudio').classList.remove('active');
-    };
-    $('chipAutoSpeak').onclick = () => { state.autoSpeak = !state.autoSpeak; $('chipAutoSpeak').classList.toggle('active', state.autoSpeak); };
-    $('chipConvPron').onclick = () => { state.convPron = !state.convPron; $('chipConvPron').classList.toggle('active', state.convPron); renderConvPanels(); };
+    $('modeGeminiAudio').onclick = () => { state.useGeminiAudio = true; savePrefs(); renderConvOptionsUI(); toast('已記住：Gemini 錄音（高質）'); };
+    $('modeWebSpeech').onclick = () => { state.useGeminiAudio = false; savePrefs(); renderConvOptionsUI(); toast('已記住：系統字幕（省費＋準）'); };
+    $('chipAutoSpeak').onclick = () => { state.autoSpeak = !state.autoSpeak; savePrefs(); renderConvOptionsUI(); };
+    $('chipConvPron').onclick = () => { state.convPron = !state.convPron; savePrefs(); renderConvOptionsUI(); renderConvPanels(); };
+    $('chipConvContext').onclick = () => { state.useConvContext = !state.useConvContext; savePrefs(); renderConvOptionsUI(); };
+    $('chipWakeLock').onclick = () => { state.wakeLockEnabled = !state.wakeLockEnabled; savePrefs(); renderConvOptionsUI(); syncWakeLock(); };
 
     $('btnMicA').onclick = () => handleConvMic('A');
     $('btnMicB').onclick = () => handleConvMic('B');
@@ -1977,8 +2475,8 @@
       r.onload = () => processConvTurn(side, { audioBase64: String(r.result||'').split(',')[1], audioMime: inferAudioMime(f.name, f.type) });
       r.readAsDataURL(f);
     };
-    $('btnSpeakA').onclick = () => speakText(state.convA.dst, state.langA);
-    $('btnSpeakB').onclick = () => speakText(state.convB.dst, state.langB);
+    $('btnSpeakA').onclick = () => { unlockTts(); speakText(state.convA.dst, state.langA); };
+    $('btnSpeakB').onclick = () => { unlockTts(); speakText(state.convB.dst, state.langB); };
     $('btnBigA').onclick = () => openBigModal(state.convA.dst, state.langA, state.convA.orig, state.convA.pron);
     $('btnBigB').onclick = () => openBigModal(state.convB.dst, state.langB, state.convB.orig, state.convB.pron);
     $('btnCopyConv').onclick = () => {
@@ -1993,18 +2491,53 @@
       renderConvPanels(); renderConvLog();
     };
 
-    // Phrasebook & Cache events
+    // Phrasebook & Custom Phrase Modal
     $('phraseSearch').oninput = renderPhraseList;
+    $('btnAddPhrase').onclick = () => openPhraseModal(null);
+    $('btnClosePhraseModal').onclick = () => $('phraseModal').classList.remove('show');
+    $('phraseModal').onclick = (e) => { if (e.target === $('phraseModal')) $('phraseModal').classList.remove('show'); };
+    $('btnAiFillPhrase').onclick = aiFillCustomPhrase;
+    $('btnSaveCustomPhrase').onclick = () => {
+      const yue = $('cpYue').value.trim();
+      if (!yue) { toast('請填寫廣東話句子'); return; }
+      const entry = {
+        id: state.editingPhraseId || `cp-${Date.now()}-${Math.random().toString(36).slice(2,5)}`,
+        cat: 'custom',
+        isCustom: true,
+        yue,
+        zh: $('cpZh').value.trim(),
+        en: $('cpEn').value.trim(),
+        ja: $('cpJa').value.trim(),
+        jaR: $('cpJaR').value.trim(),
+        tags: $('cpTags').value.trim()
+      };
+      if (state.editingPhraseId) {
+        const idx = state.customPhrases.findIndex(x => x.id === state.editingPhraseId);
+        if (idx >= 0) state.customPhrases[idx] = entry;
+      } else {
+        state.customPhrases.unshift(entry);
+      }
+      saveCustomPhrases();
+      $('phraseModal').classList.remove('show');
+      toast('已儲存至離線句庫');
+    };
+
+    // Cache & Unified Backup Export/Import
     $('cacheSearch').oninput = renderCacheList;
     $('cacheLangFilter').onchange = renderCacheList;
     $('btnExportCache').onclick = () => {
-      const payload = JSON.stringify({ version:'2.0', exportedAt: new Date().toISOString(), items: state.cache }, null, 2);
+      const payload = JSON.stringify({
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        items: state.cache,
+        customPhrases: state.customPhrases
+      }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `translator-cache-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `translator-backup-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-      toast('已匯出快取備份');
+      toast(`已匯出備份（快取 ${state.cache.length} · 自訂句 ${state.customPhrases.length}）`);
     };
     $('btnImportCache').onclick = () => $('fileImportCache').click();
     $('fileImportCache').onchange = (e) => {
@@ -2013,17 +2546,30 @@
       r.onload = () => {
         try {
           const d = JSON.parse(r.result);
-          const arr = Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : null);
-          if (!arr) throw new Error('格式不正確');
+          const arr = Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : []);
           const sigs = new Set(state.cache.map(x => `${norm(x.restoreText||x.src)}|${x.dstLang}|${norm(x.dst)}`));
-          let added = 0;
+          let addedC = 0;
           for (const it of arr) {
             if (!it || typeof it.dst !== 'string') continue;
             const sig = `${norm(it.restoreText||it.src)}|${it.dstLang}|${norm(it.dst)}`;
             if (sigs.has(sig)) continue;
-            sigs.add(sig); state.cache.push(it); added++;
+            sigs.add(sig); state.cache.push(it); addedC++;
           }
-          saveCache(); toast(`匯入完成（+${added} 條）`);
+          if (addedC) saveCache();
+
+          let addedP = 0;
+          if (d && Array.isArray(d.customPhrases)) {
+            const pSigs = new Set(state.customPhrases.map(x => norm(x.yue)));
+            for (const p of d.customPhrases) {
+              if (!p || typeof p.yue !== 'string') continue;
+              if (pSigs.has(norm(p.yue))) continue;
+              pSigs.add(norm(p.yue));
+              state.customPhrases.push({ ...p, id: p.id || `cp-${Date.now()}-${addedP}`, cat: 'custom', isCustom: true });
+              addedP++;
+            }
+            if (addedP) saveCustomPhrases();
+          }
+          toast(`匯入完成（快取 +${addedC} · 自訂句 +${addedP}）`);
         } catch (err) { toast(`匯入失敗：${err.message}`); }
       };
       r.readAsText(f);
@@ -2039,9 +2585,23 @@
     $('settingsModal').onclick = (e) => { if (e.target === $('settingsModal')) $('settingsModal').classList.remove('show'); };
     $('setEndpointMode').onchange = updateSettingsModeFields;
     $('setModelId').oninput = updateModelPresetChips;
+    $('setMediaModelId').oninput = updateModelPresetChips;
+    $('chipSmartRouting').onclick = () => {
+      draftSmartRouting = !draftSmartRouting;
+      updateSmartRoutingUI(draftSmartRouting);
+    };
     $('modelPresets').querySelectorAll('[data-model]').forEach(b => {
       b.onclick = () => { $('setModelId').value = b.dataset.model; updateModelPresetChips(); };
     });
+    $('mediaModelPresets').querySelectorAll('[data-mmodel]').forEach(b => {
+      b.onclick = () => { $('setMediaModelId').value = b.dataset.mmodel; updateModelPresetChips(); };
+    });
+    $('btnResetUsage').onclick = () => {
+      state.usage = { month: currentMonthKey(), count: 0, textCount: 0, mediaCount: 0, hkd: 0 };
+      localStorage.setItem('ct_usage_v2', JSON.stringify(state.usage));
+      renderUsageDashboard();
+      toast('已歸零本月用量統計');
+    };
     $('btnTestProxy').onclick = async () => {
       const url = $('setProxyUrl').value.trim().replace(/\/+$/, '');
       if (!url) { $('proxyTestMsg').textContent = '請先填代理網址'; return; }
@@ -2062,21 +2622,41 @@
       state.settings.projectId = $('setProjectId').value.trim() || DEFAULT_PROJECT;
       state.settings.locationId = $('setLocationId').value.trim() || DEFAULT_LOCATION;
       state.settings.modelId = $('setModelId').value.trim() || DEFAULT_MODEL;
+      state.settings.smartRouting = draftSmartRouting;
+      state.settings.mediaModelId = $('setMediaModelId').value.trim() || DEFAULT_MEDIA_MODEL;
       saveSettings();
       $('settingsModal').classList.remove('show');
       toast('設定已儲存');
     };
+    $('btnCheckUpdate').onclick = async () => {
+      if (!state.swReg) { toast('目前未啟用離線快取，重新整理即可'); return; }
+      toast('檢查更新中…');
+      try {
+        await state.swReg.update();
+        if (state.swReg.waiting) showUpdateBanner(state.swReg.waiting);
+        else toast('已經係最新版本（v2.1）');
+      } catch {
+        toast('檢查失敗，請確認網絡連線');
+      }
+    };
 
     // Big modal
-    $('btnBigSpeak').onclick = () => speakText(state.bigText, state.bigLang);
+    $('btnBigSpeak').onclick = () => { unlockTts(); speakText(state.bigText, state.bigLang); };
     $('btnBigFlip').onclick = () => $('bigBody').classList.toggle('flipped');
-    $('btnBigClose').onclick = () => { window.speechSynthesis?.cancel(); $('bigModal').classList.remove('show'); };
+    $('btnBigClose').onclick = () => {
+      window.speechSynthesis?.cancel();
+      state.bigOpen = false;
+      $('bigModal').classList.remove('show');
+      syncWakeLock();
+    };
 
     // Initial render
     updateNetUI();
     updateSettingsBtn();
     updateBadges();
     updateOptsSummary();
+    updateSpeedButtons();
+    renderConvOptionsUI();
     renderOutput();
     renderRecent();
     renderConvPanels();
@@ -2085,11 +2665,7 @@
     renderPhraseList();
     renderCacheTypeChips();
     renderCacheList();
-
-    // Register Service Worker for offline PWA
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
+    setupServiceWorker();
 
     if (!isConfigured()) {
       setTimeout(openSettings, 350);
