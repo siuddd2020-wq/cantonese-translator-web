@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="廣東話翻譯器" />
+  <title>廣東話翻譯器</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --primary-text: #1d4ed8;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --panel-a-bg: #eff6ff;
+      --panel-a-bd: #93c5fd;
+      --panel-a-ac: #1d4ed8;
+      --panel-b-bg: #fff7ed;
+      --panel-b-bd: #fdba74;
+      --panel-b-ac: #c2410c;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #273449;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-soft: rgba(59, 130, 246, 0.2);
+        --primary-text: #93c5fd;
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.2);
+        --warn-bg: rgba(245, 158, 11, 0.2);
+        --warn-text: #fcd34d;
+        --ok-bg: rgba(34, 197, 94, 0.2);
+        --ok-text: #86efac;
+        --panel-a-bg: #172554;
+        --panel-a-bd: #2563eb;
+        --panel-a-ac: #93c5fd;
+        --panel-b-bg: #431407;
+        --panel-b-bd: #ea580c;
+        --panel-b-ac: #fdba74;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px; line-height: 1.45;
+      overscroll-behavior-y: none;
+    }
+
+    .app {
+      display: flex; flex-direction: column; height: 100dvh; max-width: 680px; margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      flex-shrink: 0; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      cursor: pointer; border: none;
+    }
+    .pill.online { background: var(--ok-bg); color: var(--ok-text); }
+    .pill.offline { background: var(--warn-bg); color: var(--warn-text); }
+    .btn-settings {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 999px;
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-settings.warn { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
+
+    .offline-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 8px 12px 0; padding: 8px 12px; border-radius: 10px;
+      background: var(--warn-bg); color: var(--warn-text); font-size: 12px; flex-shrink: 0;
+    }
+    .offline-banner.show { display: flex; }
+    .offline-banner button {
+      background: transparent; border: none; color: inherit; font-weight: 700; cursor: pointer; padding: 2px 6px;
+    }
+
+    /* Main scroll area */
+    .content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px 18px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    #tab-converse.active {
+      display: flex; flex-direction: column; height: 100%;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; margin-bottom: 10px;
+    }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grow { flex: 1; min-width: 0; }
+
+    select, input[type="text"], input[type="password"], input[type="url"], textarea {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 82px; line-height: 1.5; }
+
+    .lang-select { font-weight: 600; text-align: center; padding: 9px 6px; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); font-size: 16px; cursor: pointer;
+    }
+    .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      cursor: pointer; font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      font-size: 15px; font-weight: 700; padding: 12px; width: 100%;
+    }
+    .btn-outline { background: transparent; width: 100%; }
+    .btn-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Media bar */
+    .media-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .media-btn {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 9px 4px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      cursor: pointer; white-space: nowrap; overflow: hidden;
+    }
+    .media-btn.rec { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .media-preview {
+      margin-top: 9px; padding: 8px 10px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .media-preview img {
+      display: block; max-width: 100%; max-height: 180px; margin: 6px auto 0; border-radius: 8px;
+    }
+
+    /* Collapsible */
+    .toggle-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 2px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--primary-soft); color: var(--primary-text); border-color: var(--primary); }
+
+    .h-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    /* Status box */
+    .status-box {
+      display: none; margin-top: 9px; padding: 9px 11px; border-radius: 10px; font-size: 13px;
+    }
+    .status-box.show { display: block; }
+    .status-box.err { background: var(--danger-soft); color: var(--danger); }
+    .status-box.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .status-box.ok { background: var(--ok-bg); color: var(--ok-text); }
+
+    /* Result box */
+    .result-box {
+      margin-top: 8px; padding: 12px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); min-height: 76px;
+    }
+    .res-orig { font-size: 13px; color: var(--muted); padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); white-space: pre-wrap; }
+    .res-trans { font-size: 19px; font-weight: 700; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
+    .res-trans.placeholder { font-size: 14px; font-weight: 400; color: var(--muted); }
+    .res-note { font-size: 13px; color: var(--primary-text); padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--border); white-space: pre-wrap; }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; margin-top: 10px; }
+
+    /* Converse dual screen */
+    .conv-panel {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      border-radius: 15px; padding: 10px; border: 2px solid;
+      transition: transform 0.25s ease;
+    }
+    .conv-panel.side-b { background: var(--panel-b-bg); border-color: var(--panel-b-bd); }
+    .conv-panel.side-a { background: var(--panel-a-bg); border-color: var(--panel-a-bd); }
+    .conv-panel.flipped { transform: rotate(180deg); }
+    .side-tag {
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .side-b .side-tag { background: rgba(234,88,12,0.16); color: var(--panel-b-ac); }
+    .side-a .side-tag { background: rgba(37,99,235,0.16); color: var(--panel-a-ac); }
+    .conv-display {
+      flex: 1; min-height: 54px; overflow-y: auto; margin: 7px 0;
+      padding: 9px 11px; border-radius: 10px;
+      background: rgba(255,255,255,0.72);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    @media (prefers-color-scheme: dark) {
+      .conv-display { background: rgba(15,23,42,0.72); }
+    }
+    .conv-dst { font-size: 20px; font-weight: 700; line-height: 1.38; word-break: break-word; }
+    .conv-dst.placeholder { font-size: 14px; font-weight: 400; color: var(--muted); }
+    .conv-pron { font-size: 13px; margin-top: 4px; }
+    .side-b .conv-pron { color: var(--panel-b-ac); }
+    .side-a .conv-pron { color: var(--panel-a-ac); }
+    .conv-orig { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .mic-btn {
+      padding: 9px 11px; border-radius: 10px; border: none; color: #fff;
+      font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .side-b .mic-btn { background: #ea580c; }
+    .side-a .mic-btn { background: #2563eb; }
+    .mic-btn.rec { background: #dc2626 !important; }
+    .conv-mid {
+      display: flex; align-items: center; gap: 5px;
+      margin: 6px 0; padding: 5px 8px; border-radius: 11px;
+      background: var(--surface); border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .conv-status { flex: 1; text-align: center; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* List items (Phrasebook & Cache) */
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; background: var(--primary-soft); color: var(--primary-text);
+    }
+    .lang-box {
+      padding: 6px 8px; border-radius: 8px; margin-top: 5px;
+      background: var(--surface-2); border: 1px solid transparent; font-size: 14px;
+    }
+    .lang-box.hl { background: var(--primary-soft); border-color: var(--primary); }
+    .lang-tag { font-size: 11px; font-weight: 700; color: var(--muted); margin-right: 6px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + var(--safe-bottom)); flex-shrink: 0;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: transparent; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+      position: relative;
+    }
+    .nav-item .nav-ico { font-size: 19px; line-height: 1.1; }
+    .nav-item.active { color: var(--primary); }
+    .nav-badge {
+      position: absolute; top: 0; right: 16%;
+      background: var(--primary); color: #fff; font-size: 10px;
+      padding: 1px 5px; border-radius: 999px; font-weight: 700;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.65); align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.show { display: flex; }
+    .sheet {
+      width: 100%; max-width: 680px; max-height: 90dvh; overflow-y: auto;
+      background: var(--surface); border-radius: 18px 18px 0 0;
+      padding: 16px 16px calc(20px + var(--safe-bottom));
+    }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    /* Big Text Fullscreen Modal */
+    .big-modal {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: #0f172a; color: #f8fafc;
+      flex-direction: column; padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
+    }
+    .big-modal.show { display: flex; }
+    .big-body {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; overflow-y: auto; transition: transform 0.25s ease;
+    }
+    .big-body.flipped { transform: rotate(180deg); }
+    .big-main { font-weight: 700; line-height: 1.38; word-break: break-word; white-space: pre-wrap; }
+    .big-rom { color: #93c5fd; font-size: 17px; margin-top: 12px; }
+    .big-src { color: #94a3b8; font-size: 15px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #334155; }
+    .big-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(74px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b; color: #f8fafc; padding: 9px 15px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; z-index: 300; max-width: 90%; text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>廣東話翻譯器</h1>
+      <button id="netPill" class="pill online" title="點擊重新檢查網絡">● 在線</button>
+    </div>
+    <button id="btnOpenSettings" class="btn-settings">⚙️ 設定</button>
+  </header>
+
+  <div id="offlineBanner" class="offline-banner">
+    <span>目前離線，可使用句庫同本機快取。</span>
+    <div>
+      <button data-goto="phrasebook">句庫</button>
+      <button data-goto="cache">快取</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="content">
+    <!-- TAB 1: TRANSLATE -->
+    <section id="tab-translate" class="tab-pane active">
+      <div class="card">
+        <div class="row">
+          <select id="srcLang" class="lang-select grow"></select>
+          <button id="btnSwap" class="icon-btn" title="對調語言">⇄</button>
+          <select id="dstLang" class="lang-select grow"></select>
+        </div>
+
+        <div style="margin-top:9px;">
+          <textarea id="inputText" placeholder="輸入文字，或用下方影相／錄音…"></textarea>
+        </div>
+
+        <!-- 4-button multimodal bar -->
+        <div class="media-grid">
+          <button id="btnCam" class="media-btn">📷 影相</button>
+          <button id="btnGallery" class="media-btn">🖼️ 相簿</button>
+          <button id="btnRec" class="media-btn">🎙️ 錄音</button>
+          <button id="btnAudioFile" class="media-btn">🎧 音檔</button>
+        </div>
+        <input id="fileCam" type="file" accept="image/*" capture="environment" class="hidden" />
+        <input id="fileGallery" type="file" accept="image/*" class="hidden" />
+        <input id="fileAudio" type="file" accept="audio/*" class="hidden" />
+
+        <!-- Media previews -->
+        <div id="imgPreviewBox" class="media-preview hidden">
+          <div class="row-between">
+            <span id="imgMeta" class="muted"></span>
+            <button id="btnClearImg" class="btn btn-sm btn-danger">移除</button>
+          </div>
+          <img id="imgPreview" alt="預覽圖片" />
+        </div>
+        <div id="audioPreviewBox" class="media-preview hidden">
+          <div class="row-between">
+            <span id="audioMeta" class="muted"></span>
+            <button id="btnClearAudio" class="btn btn-sm btn-danger">移除</button>
+          </div>
+        </div>
+
+        <!-- Collapsible options -->
+        <div id="toggleOpts" class="toggle-bar">
+          <span><strong>翻譯選項</strong></span>
+          <span id="optsSummary">自然 · 快取優先 ▾</span>
+        </div>
+        <div id="optsPanel" class="hidden" style="margin-bottom:6px;">
+          <select id="toneSelect" style="margin-bottom:6px;">
+            <option value="natural">語氣：自然日常</option>
+            <option value="polite">語氣：禮貌／商務</option>
+            <option value="casual">語氣：輕鬆朋友</option>
+          </select>
+          <div class="chips">
+            <button id="chipPron" class="chip">粵拼／日文讀音</button>
+            <button id="chipCacheFirst" class="chip active">快取優先</button>
+            <button id="chipAutoClear" class="chip active">譯後清圖／音訊</button>
+          </div>
+        </div>
+
+        <button id="btnTranslate" class="btn btn-primary" style="margin-top:6px;">立即翻譯</button>
+        <button id="btnGoogleTrans" class="btn btn-outline" style="margin-top:7px;">🌐 Google 翻譯（免費）</button>
+
+        <div id="statusBox" class="status-box"></div>
+        <div id="fallbackBox" class="hidden" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Result Card -->
+      <div class="card">
+        <div class="row-between">
+          <span class="muted"><strong>翻譯結果</strong></span>
+          <span id="metaSummary" class="muted">—</span>
+        </div>
+        <div class="result-box">
+          <div id="resOrig" class="res-orig hidden"></div>
+          <div id="resTrans" class="res-trans placeholder">Translation will appear here</div>
+          <div id="resNote" class="res-note hidden"></div>
+        </div>
+        <div class="action-grid">
+          <button id="btnSpeak" class="btn btn-sm" disabled>🔊 朗讀</button>
+          <button id="btnBig" class="btn btn-sm" disabled>🖥️ 大字</button>
+          <button id="btnCopy" class="btn btn-sm" disabled>📋 複製</button>
+          <button id="btnClearAll" class="icon-btn" title="清除">🧹</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Recent -->
+      <div class="card" style="padding:10px 13px;">
+        <div id="toggleRecent" class="toggle-bar">
+          <span><strong>🕘 最近紀錄</strong></span>
+          <span id="recentCount">0 條 ▾</span>
+        </div>
+        <div id="recentList" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONVERSE -->
+    <section id="tab-converse" class="tab-pane">
+      <!-- Side B (Top) -->
+      <div id="panelB" class="conv-panel side-b">
+        <div class="row">
+          <span class="side-tag">對方 B</span>
+          <select id="convLangB" class="grow" style="padding:6px 8px;font-size:13px;font-weight:600;"></select>
+          <button id="btnSpeakB" class="icon-btn" style="width:32px;height:32px;font-size:14px;" disabled>🔊</button>
+          <button id="btnBigB" class="icon-btn" style="width:32px;height:32px;font-size:14px;" disabled>🖥️</button>
+        </div>
+        <div class="conv-display">
+          <div id="convDstB" class="conv-dst placeholder"></div>
+          <div id="convPronB" class="conv-pron hidden"></div>
+          <div id="convOrigB" class="conv-orig hidden"></div>
+        </div>
+        <div class="row" style="gap:5px;">
+          <button id="btnMicB" class="mic-btn">🎙️ 話す</button>
+          <button id="btnAudioB" class="icon-btn" style="width:34px;height:34px;font-size:14px;" title="上傳音檔">🎧</button>
+          <input id="convInputB" type="text" class="grow" style="padding:8px 9px;font-size:13px;" />
+          <button id="btnSendB" class="icon-btn" style="width:34px;height:34px;background:var(--primary);color:#fff;border-color:var(--primary);">➤</button>
+        </div>
+      </div>
+
+      <!-- Middle Bar -->
+      <div class="conv-mid">
+        <button id="btnFlipB" class="chip" style="padding:4px 8px;">180°</button>
+        <button id="btnConvSwap" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="對調語言">⇅</button>
+        <button id="btnConvMute" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="靜音">🔇</button>
+        <div id="convStatus" class="conv-status">待命中</div>
+        <button id="btnConvOpts" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="對話選項">🎛️</button>
+        <button id="btnConvLog" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="對話紀錄">🕘</button>
+      </div>
+
+      <!-- Collapsible Conv Options -->
+      <div id="convOptsBox" class="card hidden" style="padding:9px 10px;margin-bottom:6px;flex-shrink:0;">
+        <div class="chips" style="margin-top:0;">
+          <button id="modeGeminiAudio" class="chip active">Gemini 錄音（最準）</button>
+          <button id="modeWebSpeech" class="chip">系統字幕（省費）</button>
+        </div>
+        <div class="chips">
+          <button id="chipAutoSpeak" class="chip active">自動朗讀</button>
+          <button id="chipConvPron" class="chip active">粵拼／日文讀音</button>
+        </div>
+      </div>
+      <div id="convNotice" class="status-box warn" style="margin:0 0 6px;flex-shrink:0;"></div>
+      <div id="convLogBox" class="card hidden" style="padding:8px 10px;margin-bottom:6px;max-height:150px;overflow-y:auto;flex-shrink:0;">
+        <div class="row-between" style="margin-bottom:6px;">
+          <span id="convLogMeta" class="muted"><strong>紀錄（0 句 · HK$0）</strong></span>
+          <div class="row" style="gap:4px;">
+            <button id="btnCopyConv" class="btn btn-sm">複製</button>
+            <button id="btnClearConv" class="btn btn-sm btn-danger">清空</button>
+          </div>
+        </div>
+        <div id="convLogList"></div>
+      </div>
+
+      <!-- Side A (Bottom) -->
+      <div id="panelA" class="conv-panel side-a">
+        <div class="row">
+          <span class="side-tag">我方 A</span>
+          <select id="convLangA" class="grow" style="padding:6px 8px;font-size:13px;font-weight:600;"></select>
+          <button id="btnSpeakA" class="icon-btn" style="width:32px;height:32px;font-size:14px;" disabled>🔊</button>
+          <button id="btnBigA" class="icon-btn" style="width:32px;height:32px;font-size:14px;" disabled>🖥️</button>
+        </div>
+        <div class="conv-display">
+          <div id="convDstA" class="conv-dst placeholder"></div>
+          <div id="convPronA" class="conv-pron hidden"></div>
+          <div id="convOrigA" class="conv-orig hidden"></div>
+        </div>
+        <div class="row" style="gap:5px;">
+          <button id="btnMicA" class="mic-btn">🎙️ 講嘢</button>
+          <button id="btnAudioA" class="icon-btn" style="width:34px;height:34px;font-size:14px;" title="上傳音檔">🎧</button>
+          <input id="convInputA" type="text" class="grow" style="padding:8px 9px;font-size:13px;" />
+          <button id="btnSendA" class="icon-btn" style="width:34px;height:34px;background:var(--primary);color:#fff;border-color:var(--primary);">➤</button>
+        </div>
+      </div>
+      <input id="fileConvAudio" type="file" accept="audio/*" class="hidden" />
+    </section>
+
+    <!-- TAB 3: PHRASEBOOK -->
+    <section id="tab-phrasebook" class="tab-pane">
+      <div style="margin-bottom:8px;">
+        <input id="phraseSearch" type="text" placeholder="搜尋常用句（例：廁所、bb車、花生、退稅）" />
+      </div>
+      <div id="phraseCats" class="h-scroll" style="margin-bottom:6px;"></div>
+      <div id="phraseMeta" class="muted" style="margin-bottom:8px;"></div>
+      <div id="phraseList"></div>
+    </section>
+
+    <!-- TAB 4: CACHE -->
+    <section id="tab-cache" class="tab-pane">
+      <div class="row" style="margin-bottom:8px;">
+        <input id="cacheSearch" type="text" class="grow" placeholder="搜尋歷史紀錄／快取…" />
+        <select id="cacheLangFilter" style="width:auto;min-width:105px;">
+          <option value="all">全部語言</option>
+          <option value="cantonese">→ 廣東話</option>
+          <option value="mandarin_tw">→ 國語</option>
+          <option value="mandarin_cn">→ 普通話</option>
+          <option value="english">→ 英文</option>
+          <option value="japanese">→ 日文</option>
+        </select>
+      </div>
+      <div id="cacheTypeChips" class="h-scroll" style="margin-bottom:6px;"></div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <span id="cacheMeta" class="muted"></span>
+        <div class="row" style="gap:4px;">
+          <button id="btnExportCache" class="btn btn-sm">匯出</button>
+          <button id="btnImportCache" class="btn btn-sm">匯入</button>
+          <button id="btnClearUnpinned" class="btn btn-sm btn-danger">清未收藏</button>
+        </div>
+      </div>
+      <input id="fileImportCache" type="file" accept=".json,application/json" class="hidden" />
+      <div id="cacheList"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="translate">
+      <span class="nav-ico">🌐</span><span>翻譯</span>
+    </button>
+    <button class="nav-item" data-tab="converse">
+      <span class="nav-ico">💬</span><span>對話</span>
+    </button>
+    <button class="nav-item" data-tab="phrasebook">
+      <span class="nav-ico">📖</span><span>句庫</span>
+      <span id="badgePhrase" class="nav-badge">150</span>
+    </button>
+    <button class="nav-item" data-tab="cache">
+      <span class="nav-ico">🕘</span><span>快取</span>
+      <span id="badgeCache" class="nav-badge hidden">0</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal-backdrop">
+  <div class="sheet">
+    <div class="row-between" style="margin-bottom:12px;">
+      <strong style="font-size:16px;">⚙️ 連線與模型設定</strong>
+      <button id="btnCloseSettings" class="btn btn-sm">取消</button>
+    </div>
+
+    <div class="field">
+      <label>連線方式</label>
+      <select id="setEndpointMode">
+        <option value="proxy">後端代理（Cloudflare Worker，推薦）</option>
+        <option value="project">指定專案直連（僅供本機測試）</option>
+        <option value="express">標準 Global 直連</option>
+      </select>
+    </div>
+
+    <div id="proxyFields">
+      <div class="field">
+        <label>代理網址（Cloudflare Worker）</label>
+        <input id="setProxyUrl" type="url" placeholder="https://cantonese-translator-proxy.sakurasiu.workers.dev" />
+      </div>
+      <div class="field">
+        <label>存取密碼 PIN（對應 Cloudflare APP_PIN）</label>
+        <input id="setProxyPin" type="password" placeholder="輸入你設定嘅 PIN 碼" />
+      </div>
+      <div class="row" style="margin-bottom:12px;">
+        <button id="btnTestProxy" class="btn btn-sm">🔍 測試代理連線 (/health)</button>
+        <span id="proxyTestMsg" class="muted"></span>
+      </div>
+    </div>
+
+    <div id="directFields" class="hidden">
+      <div class="field">
+        <label>API 金鑰（只儲存於本機瀏覽器）</label>
+        <input id="setApiKey" type="password" placeholder="貼上 Google Cloud API Key" />
+      </div>
+      <div id="projectFields" class="row" style="margin-bottom:11px;">
+        <div class="grow">
+          <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;">專案 ID</label>
+          <input id="setProjectId" type="text" />
+        </div>
+        <div style="width:110px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;">地區</label>
+          <input id="setLocationId" type="text" />
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>模型名稱</label>
+      <input id="setModelId" type="text" />
+      <div class="chips" id="modelPresets">
+        <button type="button" class="chip" data-model="gemini-3.5-flash-lite">3.5 Flash-Lite（極速）</button>
+        <button type="button" class="chip" data-model="gemini-3.1-flash-lite">3.1 Flash-Lite（最平）</button>
+        <button type="button" class="chip" data-model="gemini-3.8-flash">3.8 Flash（高質）</button>
+      </div>
+    </div>
+
+    <button id="btnSaveSettings" class="btn btn-primary" style="margin-top:6px;">儲存設定</button>
+  </div>
+</div>
+
+<!-- Big Text Modal -->
+<div id="bigModal" class="big-modal">
+  <div id="bigBody" class="big-body">
+    <div id="bigMain" class="big-main"></div>
+    <div id="bigRom" class="big-rom hidden"></div>
+    <div id="bigSrc" class="big-src hidden"></div>
+  </div>
+  <div class="big-actions">
+    <button id="btnBigSpeak" class="btn">🔊 朗讀</button>
+    <button id="btnBigFlip" class="btn">🔄 180°</button>
+    <button id="btnBigClose" class="btn" style="background:#ef4444;color:#fff;border-color:#ef4444;">✕ 關閉</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== 1. DATA & CONSTANTS =====
+  const DEFAULT_PROXY_URL = 'https://cantonese-translator-proxy.sakurasiu.workers.dev';
+  const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+  const DEFAULT_PROJECT = 'cantonese-translator-518807';
+  const DEFAULT_LOCATION = 'global';
+  const MAX_CACHE = 300;
+  const USD_TO_HKD = 7.8;
+
+  const MODEL_PRICING = {
+    'gemini-3.5-flash-lite': { inRate: 0.30, audioIn: 0.30, outRate: 2.50 },
+    'gemini-3.1-flash-lite': { inRate: 0.25, audioIn: 0.50, outRate: 1.50 },
+    'gemini-3.8-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75 },
+    'gemini-3.7-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75 },
+    'gemini-3.6-flash':      { inRate: 0.75, audioIn: 0.75, outRate: 3.75 },
+    'gemini-4-hydrogen':     { inRate: 1.50, audioIn: 1.50, outRate: 7.50 },
+    'gemini-3.5-flash':      { inRate: 1.50, audioIn: 1.50, outRate: 9.00 }
+  };
+
+  const LANGS = {
+    auto:        { code:'auto', label:'自動偵測', short:'自動', prompt:'自動偵測語言（可能夾雜廣東話、國語／普通話與英文）', locale:'zh-HK', gt:'auto', ph:'翻譯結果會顯示喺呢度', hint:'輸入文字…', mic:'講嘢', stop:'停', pron:false },
+    cantonese:   { code:'cantonese', label:'廣東話', short:'廣東話', prompt:'道地香港廣東話口語（繁體字）', locale:'zh-HK', gt:'yue', ph:'翻譯結果會顯示喺呢度', hint:'輸入或講廣東話…', mic:'講嘢', stop:'停', pron:true },
+    mandarin_tw: { code:'mandarin_tw', label:'國語（繁體）', short:'國語', prompt:'自然台灣國語口語（繁體中文、貼合台灣日常用語與表達）', locale:'zh-TW', gt:'zh-TW', ph:'翻譯結果會顯示在這裡', hint:'輸入或說國語…', mic:'說話', stop:'停', pron:false },
+    mandarin_cn: { code:'mandarin_cn', label:'普通話（簡體）', short:'普通話', prompt:'自然中國內地普通話口語（簡體中文、貼合內地日常用語與表達）', locale:'zh-CN', gt:'zh-CN', ph:'翻译结果会显示在这里', hint:'输入或说普通话…', mic:'说话', stop:'停', pron:false },
+    english:     { code:'english', label:'英文', short:'英文', prompt:'自然英文 (English)', locale:'en-US', gt:'en', ph:'Translation will appear here', hint:'Type or speak in English…', mic:'Speak', stop:'Stop', pron:false },
+    japanese:    { code:'japanese', label:'日文', short:'日文', prompt:'自然日文 (日本語)', locale:'ja-JP', gt:'ja', ph:'ここに翻訳が表示されます', hint:'日本語を入力、または話す…', mic:'話す', stop:'停止', pron:true }
+  };
+  const TARGET_KEYS = ['cantonese', 'mandarin_tw', 'mandarin_cn', 'english', 'japanese'];
+  const TONES = {
+    natural: { label:'自然', rule:'自然流暢，貼合日常溝通。' },
+    polite:  { label:'禮貌', rule:'禮貌、得體，適合職場或對陌生人使用。' },
+    casual:  { label:'輕鬆', rule:'輕鬆、貼地，適合朋友或家人之間對話。' }
+  };
+
+  const PHRASE_CATEGORIES = [{"id": "all", "label": "全部"}, {"id": "basic", "label": "基本禮貌"}, {"id": "transport", "label": "交通問路"}, {"id": "food", "label": "餐飲點餐"}, {"id": "allergy", "label": "飲食禁忌"}, {"id": "hotel", "label": "酒店住宿"}, {"id": "shopping", "label": "購物退稅"}, {"id": "medical", "label": "醫療藥房"}, {"id": "emergency", "label": "緊急求助"}];
+  const OFFLINE_PHRASES = [{"cat": "basic", "yue": "唔該／請問", "zh": "請問／麻煩你", "en": "Excuse me", "ja": "すみません", "jaR": "Sumimasen", "tags": "你好 請問 打擾"}, {"cat": "basic", "yue": "唔該晒／多謝", "zh": "謝謝你", "en": "Thank you very much", "ja": "ありがとうございます", "jaR": "Arigatou gozaimasu", "tags": "多謝 感謝 thx thanks"}, {"cat": "basic", "yue": "唔好意思", "zh": "不好意思／對不起", "en": "I'm sorry / Excuse me", "ja": "すみません／ごめんなさい", "jaR": "Sumimasen / Gomen nasai", "tags": "道歉 sorry 唔好意思"}, {"cat": "basic", "yue": "早晨", "zh": "早安", "en": "Good morning", "ja": "おはようございます", "jaR": "Ohayou gozaimasu", "tags": "morning 早"}, {"cat": "basic", "yue": "午安／你好", "zh": "你好", "en": "Hello", "ja": "こんにちは", "jaR": "Konnichiwa", "tags": "hi hello"}, {"cat": "basic", "yue": "晚安／早唞", "zh": "晚安", "en": "Good night", "ja": "おやすみなさい", "jaR": "Oyasumi nasai", "tags": "night 拜拜"}, {"cat": "basic", "yue": "麻煩你", "zh": "拜託你／請", "en": "Please", "ja": "お願いします", "jaR": "Onegai shimasu", "tags": "please 唔該"}, {"cat": "basic", "yue": "冇問題／OK", "zh": "沒問題／好的", "en": "No problem / Okay", "ja": "大丈夫です", "jaR": "Daijoubu desu", "tags": "ok fine 可以 得"}, {"cat": "basic", "yue": "唔需要／唔該晒", "zh": "不用了，謝謝", "en": "No, thank you", "ja": "いいえ、結構です", "jaR": "Iie, kekkou desu", "tags": "唔使 唔要 no"}, {"cat": "basic", "yue": "我唔識講日文", "zh": "我不會說日語", "en": "I don't speak Japanese", "ja": "日本語が話せません", "jaR": "Nihongo ga hanasemasen", "tags": "語言 溝通 language"}, {"cat": "basic", "yue": "你識唔識講英文？", "zh": "你會說英語嗎？", "en": "Do you speak English?", "ja": "英語は話せますか？", "jaR": "Eigo wa hanasemasu ka?", "tags": "english 英文"}, {"cat": "basic", "yue": "唔好意思，可唔可以講慢啲？", "zh": "請說慢一點可以嗎？", "en": "Could you speak more slowly, please?", "ja": "もう少しゆっくり話していただけますか？", "jaR": "Mou sukoshi yukkuri hanashite itadakemasu ka?", "tags": "慢啲 slow 聽唔明"}, {"cat": "basic", "yue": "可唔可以寫低？", "zh": "可以寫下來嗎？", "en": "Could you write it down?", "ja": "書いていただけますか？", "jaR": "Kaite itadakemasu ka?", "tags": "write 寫"}, {"cat": "basic", "yue": "我唔明", "zh": "我不明白", "en": "I don't understand", "ja": "わかりません", "jaR": "Wakarimasen", "tags": "聽唔明 confused"}, {"cat": "basic", "yue": "請再講多次", "zh": "請再說一次", "en": "Could you repeat that, please?", "ja": "もう一度お願いします", "jaR": "Mou ichido onegai shimasu", "tags": "repeat 再講"}, {"cat": "basic", "yue": "廁所喺邊？", "zh": "洗手間在哪裡？", "en": "Where is the restroom?", "ja": "トイレはどこですか？", "jaR": "Toire wa doko desu ka?", "tags": "wc bathroom toilet 洗手間"}, {"cat": "basic", "yue": "有冇育嬰室／換片位？", "zh": "有育嬰室／換尿布台嗎？", "en": "Is there a nursing room / diaper-changing table?", "ja": "授乳室やおむつ替え台はありますか？", "jaR": "Junyuushitsu ya omutsugaedai wa arimasu ka?", "tags": "bb 嬰兒 換片 baby diaper"}, {"cat": "basic", "yue": "呢度有冇免費 Wi-Fi？", "zh": "這裡有免費 Wi-Fi 嗎？", "en": "Is there free Wi-Fi here?", "ja": "ここに無料Wi-Fiはありますか？", "jaR": "Koko ni muryou Wi-Fi wa arimasu ka?", "tags": "wifi internet 上網"}, {"cat": "basic", "yue": "唔該，可唔可以喺呢度影相？", "zh": "請問這裡可以拍照嗎？", "en": "May I take a photo here?", "ja": "ここで写真を撮ってもいいですか？", "jaR": "Koko de shashin wo tottemo ii desu ka?", "tags": "photo camera 影相 拍照"}, {"cat": "basic", "yue": "唔該幫我哋影張相得唔得？", "zh": "可以幫我們拍張照嗎？", "en": "Could you take a photo for us?", "ja": "写真を撮っていただけますか？", "jaR": "Shashin wo totte itadakemasu ka?", "tags": "影合照 photo help"}, {"cat": "transport", "yue": "呢個站／呢度喺邊？", "zh": "這個車站／這裡在哪裡？", "en": "Where is this station / place?", "ja": "この駅／場所はどこですか？", "jaR": "Kono eki / basho wa doko desu ka?", "tags": "station map 地圖 位置"}, {"cat": "transport", "yue": "最近嘅地鐵／火車站喺邊？", "zh": "最近的地鐵／火車站在哪裡？", "en": "Where is the nearest train station?", "ja": "一番近い駅はどこですか？", "jaR": "Ichiban chikai eki wa doko desu ka?", "tags": "地鐵 鐵路 jr subway mtr"}, {"cat": "transport", "yue": "點樣去呢度？", "zh": "怎麼去這裡？", "en": "How do I get here?", "ja": "ここへはどう行けばいいですか？", "jaR": "Koko e wa dou ikeba ii desu ka?", "tags": "route directions 路線 點去"}, {"cat": "transport", "yue": "呢架車去唔去機場？", "zh": "這班車去機場嗎？", "en": "Does this train/bus go to the airport?", "ja": "これは空港に行きますか？", "jaR": "Kore wa kuukou ni ikimasu ka?", "tags": "airport 機場 巴士 火車"}, {"cat": "transport", "yue": "應該喺邊個月台上車？", "zh": "應該在哪個月台上車？", "en": "Which platform should I take?", "ja": "何番線に乗ればいいですか？", "jaR": "Nanbansen ni noreba ii desu ka?", "tags": "platform 月台 號線"}, {"cat": "transport", "yue": "邊個出口最近？", "zh": "哪個出口最近？", "en": "Which exit is the closest?", "ja": "どの出口が一番近いですか？", "jaR": "Dono deguchi ga ichiban chikai desu ka?", "tags": "exit 出口"}, {"cat": "transport", "yue": "有冇升降機／𨋢？（我有 BB 車／行李）", "zh": "請問有電梯嗎？（我有嬰兒車／行李）", "en": "Is there an elevator? (I have a stroller / luggage)", "ja": "エレベーターはありますか？（ベビーカー／荷物があります）", "jaR": "Erebeetaa wa arimasu ka? (Bebiikaa / nimotsu ga arimasu)", "tags": "elevator lift 𨋢 電梯 bb車 stroller"}, {"cat": "transport", "yue": "要唔要轉車？", "zh": "需要轉車嗎？", "en": "Do I need to transfer?", "ja": "乗り換えが必要ですか？", "jaR": "Norikae ga hitsuyou desu ka?", "tags": "transfer 轉車 轉乘"}, {"cat": "transport", "yue": "呢架係急行定各停？", "zh": "這班是快速還是各站停車？", "en": "Is this an express or local train?", "ja": "これは急行ですか、各駅停車ですか？", "jaR": "Kore wa kyuukou desu ka, kakueki teisha desu ka?", "tags": "express local 快速 普通"}, {"cat": "transport", "yue": "車程大概要幾耐？", "zh": "車程大約要多久？", "en": "How long does it take?", "ja": "どれくらい時間がかかりますか？", "jaR": "Dore kurai jikan ga kakarimasu ka?", "tags": "time duration 幾耐"}, {"cat": "transport", "yue": "尾班車幾點開？", "zh": "末班車幾點開？", "en": "What time is the last train/bus?", "ja": "終電／最終バスは何時ですか？", "jaR": "Shuuden / saishuu basu wa nanji desu ka?", "tags": "last train 尾班車"}, {"cat": "transport", "yue": "呢架車可唔可以拍交通卡？", "zh": "這班車可以用交通卡嗎？", "en": "Can I use an IC transit card here?", "ja": "ICカードは使えますか？", "jaR": "IC kaado wa tsukaemasu ka?", "tags": "suica pasmo icoca octopus 八達通 交通卡"}, {"cat": "transport", "yue": "我要喺邊度幫交通卡增值？", "zh": "在哪裡可以為交通卡加值？", "en": "Where can I top up my transit card?", "ja": "ICカードのチャージはどこでできますか？", "jaR": "IC kaado no chaaji wa doko de dekimasu ka?", "tags": "top up charge 增值 加值"}, {"cat": "transport", "yue": "唔該，我要兩大一小車飛", "zh": "請問買兩張成人票和一張兒童票", "en": "Two adult tickets and one child ticket, please", "ja": "大人2枚と子供1枚お願いします", "jaR": "Otona ni-mai to kodomo ichi-mai onegai shimasu", "tags": "ticket 車飛 票 買飛"}, {"cat": "transport", "yue": "呢度可唔可以搭的士？", "zh": "這裡可以搭計程車嗎？", "en": "Where can I catch a taxi?", "ja": "タクシー乗り場はどこですか？", "jaR": "Takushii noriba wa doko desu ka?", "tags": "taxi 的士 計程車"}, {"cat": "transport", "yue": "唔該載我去呢個地址", "zh": "請載我到這個地址", "en": "Please take me to this address", "ja": "この住所までお願いします", "jaR": "Kono juusho made onegai shimasu", "tags": "address 地址 司機"}, {"cat": "transport", "yue": "唔該喺呢度停低就得", "zh": "請在這裡停車", "en": "Please stop here", "ja": "ここで止めてください", "jaR": "Koko de tomete kudasai", "tags": "stop 停車 落車"}, {"cat": "transport", "yue": "呢個位係咪對號入座？", "zh": "這個座位是劃位的嗎？", "en": "Is this a reserved seat?", "ja": "ここは指定席ですか？", "jaR": "Koko wa shiteiseki desu ka?", "tags": "seat 座位 指定席 自由席"}, {"cat": "transport", "yue": "行路要幾耐？", "zh": "走路要多久？", "en": "How long does it take on foot?", "ja": "歩いてどのくらいかかりますか？", "jaR": "Aruite dono kurai kakarimasu ka?", "tags": "walk 行路 步行"}, {"cat": "transport", "yue": "直行、轉左、轉右", "zh": "直走、左轉、右轉", "en": "Go straight, turn left, turn right", "ja": "まっすぐ、左に曲がる、右に曲がる", "jaR": "Massugu, hidari ni magaru, migi ni magaru", "tags": "direction 左右 直行"}, {"cat": "transport", "yue": "我搭錯咗車", "zh": "我搭錯車了", "en": "I got on the wrong train/bus", "ja": "電車／バスを乗り間違えました", "jaR": "Densha / basu wo norimachigaemashita", "tags": "wrong 搭錯 迷路"}, {"cat": "transport", "yue": "機場巴士站喺邊度？", "zh": "機場巴士站在哪裡？", "en": "Where is the airport bus stop?", "ja": "空港バス乗り場はどこですか？", "jaR": "Kuukou basu noriba wa doko desu ka?", "tags": "bus 機場 巴士"}, {"cat": "food", "yue": "唔該，兩位有冇位？", "zh": "請問兩位有空位嗎？", "en": "A table for two, please", "ja": "2人ですが、席はありますか？", "jaR": "Futari desu ga, seki wa arimasu ka?", "tags": "位 訂座 兩人 table"}, {"cat": "food", "yue": "唔該，兩大兩細有冇位？", "zh": "請問兩位大人兩位小孩有位嗎？", "en": "A table for two adults and two children, please", "ja": "大人2人と子供2人ですが、席はありますか？", "jaR": "Otona futari to kodomo futari desu ga, seki wa arimasu ka?", "tags": "位 訂座 四人 家庭 family table"}, {"cat": "food", "yue": "唔該，要唔要排隊等位？", "zh": "請問需要排隊嗎？", "en": "Do I need to wait in line?", "ja": "並んで待つ必要がありますか？", "jaR": "Narande matsu hitsuyou ga arimasu ka?", "tags": "queue wait 排隊 等位"}, {"cat": "food", "yue": "有冇英文／中文餐牌？", "zh": "有英文或中文菜單嗎？", "en": "Do you have an English or Chinese menu?", "ja": "英語または中国語のメニューはありますか？", "jaR": "Eigo matawa chuugokugo no menyuu wa arimasu ka?", "tags": "menu 餐牌 菜單"}, {"cat": "food", "yue": "有冇 BB 櫈／兒童餐具？", "zh": "有兒童椅或兒童餐具嗎？", "en": "Do you have a high chair / kids' utensils?", "ja": "子供用の椅子や食器はありますか？", "jaR": "Kodomo-you no isu ya shokki wa arimasu ka?", "tags": "bb 櫈 兒童 high chair 餐具"}, {"cat": "food", "yue": "呢度有咩招牌菜／推介？", "zh": "這裡有什麼推薦菜？", "en": "What do you recommend?", "ja": "おすすめは何ですか？", "jaR": "Osusume wa nan desu ka?", "tags": "recommend 推介 招牌"}, {"cat": "food", "yue": "我哋準備好落單啦", "zh": "我們可以點餐了", "en": "We're ready to order", "ja": "注文をお願いします", "jaR": "Chuumon wo onegai shimasu", "tags": "order 落單 點餐"}, {"cat": "food", "yue": "唔該，我要呢個一個", "zh": "麻煩給我一份這個", "en": "I'd like one of this, please", "ja": "これを一つお願いします", "jaR": "Kore wo hitotsu onegai shimasu", "tags": "this 呢個 一份"}, {"cat": "food", "yue": "唔該畀杯水我（唔要冰）", "zh": "請給我一杯水（不要冰）", "en": "Water, please (no ice)", "ja": "お水をください（氷なしで）", "jaR": "Omizu wo kudasai (koori nashi de)", "tags": "water ice 水 冰 去冰"}, {"cat": "food", "yue": "唔該加多隻碗／叉／匙羹", "zh": "請多給一個碗／叉子／湯匙", "en": "Could I have an extra bowl / fork / spoon?", "ja": "取り皿／フォーク／スプーンをもう一つください", "jaR": "Torizara / fooku / supuun wo mou hitotsu kudasai", "tags": "bowl fork spoon 碗 叉 匙"}, {"cat": "food", "yue": "堂食定外賣？我哋想外賣", "zh": "我們想要外帶", "en": "Takeout / To go, please", "ja": "テイクアウトでお願いします", "jaR": "Teikuauto de onegai shimasu", "tags": "takeout 外賣 外帶"}, {"cat": "food", "yue": "唔該，我想加少少飯／飲品", "zh": "請問可以加點白飯／飲料嗎？", "en": "Can I order extra rice / another drink?", "ja": "ご飯のおかわり／飲み物を追加できますか？", "jaR": "Gohan no okawari / nomimono wo tsuika dekimasu ka?", "tags": "refill add 加飯 加單"}, {"cat": "food", "yue": "我哋可唔可以坐卡位／闊少少？", "zh": "可以坐沙發位或寬敞一點嗎？", "en": "Could we sit in a booth / spacious table?", "ja": "ボックス席や広めの席に座れますか？", "jaR": "Bokkusu-seki ya hirome no seki ni suwaremasu ka?", "tags": "booth 座位 闊"}, {"cat": "food", "yue": "唔該埋單", "zh": "請問結帳", "en": "The bill / check, please", "ja": "お会計をお願いします", "jaR": "Okaikei wo onegai shimasu", "tags": "bill check 埋單 結帳"}, {"cat": "food", "yue": "可唔可以分開埋單？", "zh": "可以分開結帳嗎？", "en": "Can we pay separately?", "ja": "別々に会計できますか？", "jaR": "Betsubetsu ni kaikei dekimasu ka?", "tags": "split separate 分開"}, {"cat": "food", "yue": "好好食，多謝晒！", "zh": "很好吃，謝謝！", "en": "It was delicious, thank you!", "ja": "とても美味しかったです、ごちそうさまでした！", "jaR": "Totemo oishikatta desu, gochisousama deshita!", "tags": "delicious 好食 美味"}, {"cat": "food", "yue": "呢個菜上咗未？我哋等咗一陣", "zh": "請問這道菜還沒上嗎？", "en": "Has this dish been served yet? We've waited a while", "ja": "この料理はまだですか？少し待っています", "jaR": "Kono ryouri wa mada desu ka? Sukoshi matte imasu", "tags": "missing slow 漏單 催單"}, {"cat": "food", "yue": "唔該，可唔可以幫我熱返啲食物？", "zh": "可以幫我加熱這份食物嗎？", "en": "Could you warm this up for me?", "ja": "これを温めていただけますか？", "jaR": "Kore wo atatamete itadakemasu ka?", "tags": "microwave heat 加熱 翻熱"}, {"cat": "food", "yue": "有冇熱水？（沖奶／飲用）", "zh": "請問有熱水嗎？", "en": "Do you have hot water?", "ja": "お湯はありますか？", "jaR": "Oyu wa arimasu ka?", "tags": "hot water 熱水 沖奶 bb"}, {"cat": "food", "yue": "呢杯飲品少甜得唔得？", "zh": "這杯飲料可以少糖嗎？", "en": "Can I have this less sweet?", "ja": "甘さ控えめにできますか？", "jaR": "Amasa hikaeme ni dekimasu ka?", "tags": "sugar less sweet 少甜 走甜"}, {"cat": "food", "yue": "呢個份量夠唔夠兩個人食？", "zh": "這個份量夠兩個人吃嗎？", "en": "Is this portion enough for two people?", "ja": "これは2人分の量ですか？", "jaR": "Kore wa futari-bun no ryou desu ka?", "tags": "portion size 份量"}, {"cat": "food", "yue": "有無最低消費／座位費？", "zh": "請問有低消或座位費嗎？", "en": "Is there a minimum charge or seating fee?", "ja": "最低注文金額やお通し代はありますか？", "jaR": "Saitei chuumon kingaku ya otooshidai wa arimasu ka?", "tags": "cover charge 低消 服務費"}, {"cat": "food", "yue": "呢度可唔可以自己斟茶？", "zh": "這裡可以自助倒茶嗎？", "en": "Is tea self-service here?", "ja": "お茶はセルフサービスですか？", "jaR": "Ocha wa serufu saabisu desu ka?", "tags": "tea self-service 茶"}, {"cat": "allergy", "yue": "我對花生／堅果有敏感", "zh": "我對花生／堅果過敏", "en": "I am allergic to peanuts / tree nuts", "ja": "ピーナッツ／ナッツアレルギーがあります", "jaR": "Piinattsu / nattsu arerugii ga arimasu", "tags": "allergy peanut nut 花生 堅果 過敏"}, {"cat": "allergy", "yue": "我對蝦蟹貝類海鮮敏感", "zh": "我對甲殼類海鮮過敏", "en": "I am allergic to shellfish", "ja": "甲殻類（えび・かに）アレルギーがあります", "jaR": "Koukakurui (ebi, kani) arerugii ga arimasu", "tags": "shellfish shrimp crab 蝦 蟹 海鮮 敏感"}, {"cat": "allergy", "yue": "呢樣食物有冇雞蛋／奶類？", "zh": "這道菜含雞蛋或乳製品嗎？", "en": "Does this contain eggs or dairy?", "ja": "これに卵や乳製品は入っていますか？", "jaR": "Kore ni tamago ya nyuuseihin wa haitte imasu ka?", "tags": "egg dairy milk 蛋 奶 乳製品"}, {"cat": "allergy", "yue": "唔要辣／可唔可以完全唔辣？", "zh": "可以做完全不辣嗎？", "en": "Can you make this not spicy at all?", "ja": "全く辛くないようにできますか？", "jaR": "Mattaku karakunai you ni dekimasu ka?", "tags": "spicy 辣 走辣 小朋友"}, {"cat": "allergy", "yue": "唔要芫茜／蔥", "zh": "不要香菜／蔥", "en": "No cilantro / no green onions, please", "ja": "パクチー／ネギ抜きでお願いします", "jaR": "Pakuchii / negi nuki de onegai shimasu", "tags": "coriander onion 芫茜 蔥 走青"}, {"cat": "allergy", "yue": "唔食豬肉", "zh": "不吃豬肉", "en": "I don't eat pork", "ja": "豚肉は食べられません", "jaR": "Butaniku wa taberaremasen", "tags": "pork halal 豬肉"}, {"cat": "allergy", "yue": "唔食牛肉", "zh": "不吃牛肉", "en": "I don't eat beef", "ja": "牛肉は食べられません", "jaR": "Gyuuniku wa taberaremasen", "tags": "beef 牛肉"}, {"cat": "allergy", "yue": "呢個湯底有冇肉／海鮮？", "zh": "這個湯底含肉類或海鮮嗎？", "en": "Does this broth contain meat or seafood?", "ja": "この出汁に肉や魚介は使っていますか？", "jaR": "Kono dashi ni niku ya gyokai wa tsukatte imasu ka?", "tags": "dashi broth 湯底 素"}, {"cat": "allergy", "yue": "我係食素嘅（唔食肉同魚）", "zh": "我是素食者（不吃肉和魚）", "en": "I am vegetarian (no meat or fish)", "ja": "ベジタリアンです（肉と魚は食べません）", "jaR": "Bejitarian desu (niku to sakana wa tabemasen)", "tags": "vegetarian vegan 素食"}, {"cat": "allergy", "yue": "呢樣食物有冇酒精？", "zh": "這個含有酒精嗎？", "en": "Does this contain alcohol?", "ja": "これにアルコールは含まれていますか？", "jaR": "Kore ni arukooru wa fukumarete imasu ka?", "tags": "alcohol 酒 酒精"}, {"cat": "allergy", "yue": "呢個係咪無麩質？", "zh": "這是無麩質的嗎？", "en": "Is this gluten-free?", "ja": "これはグルテンフリーですか？", "jaR": "Kore wa guruten furii desu ka?", "tags": "gluten wheat 小麥 麩質"}, {"cat": "allergy", "yue": "有冇生食？我想全熟", "zh": "請問有生的嗎？我要全熟", "en": "Is anything raw? I'd like it fully cooked", "ja": "生ものは入っていますか？よく火を通してください", "jaR": "Namamono wa haitte imasu ka? Yoku hi wo tooshite kudasai", "tags": "raw cooked 全熟 生食 小朋友"}, {"cat": "allergy", "yue": "小朋友唔食得蜂蜜（1歲以下）", "zh": "一歲以下寶寶不能吃蜂蜜", "en": "No honey, please (for a baby under 1 year old)", "ja": "1歳未満の赤ちゃんがいるので、はちみつは入れないでください", "jaR": "Issai miman no akachan ga iru node, hachimitsu wa irenaide kudasai", "tags": "honey 蜂蜜 bb 嬰兒"}, {"cat": "allergy", "yue": "我食錯嘢敏感發作，需要協助", "zh": "我過敏發作，需要幫忙", "en": "I'm having an allergic reaction and need help", "ja": "アレルギー症状が出ました、助けてください", "jaR": "Arerugii shoujou ga demashita, tasukete kudasai", "tags": "allergy emergency 敏感 發作"}, {"cat": "allergy", "yue": "可唔可以幫我走味精／少鹽？", "zh": "可以少鹽或不要味精嗎？", "en": "Less salt / no MSG, please", "ja": "塩分控えめ／化学調味料なしでお願いします", "jaR": "Enbun hikaeme / kagaku choumiryou nashi de onegai shimasu", "tags": "salt msg 少鹽 味精"}, {"cat": "hotel", "yue": "唔好意思，我想 Check-in（登記入住）", "zh": "我要辦理入住手續", "en": "I'd like to check in, please", "ja": "チェックインをお願いします", "jaR": "Chekku-in wo onegai shimasu", "tags": "check in 入住"}, {"cat": "hotel", "yue": "唔該我想 Check-out（退房）", "zh": "我要辦理退房手續", "en": "I'd like to check out, please", "ja": "チェックアウトをお願いします", "jaR": "Chekku-auto wo onegai shimasu", "tags": "check out 退房"}, {"cat": "hotel", "yue": "我有預訂，呢個係我護照同確認信", "zh": "我有預訂，這是護照和確認單", "en": "I have a reservation; here is my passport and confirmation", "ja": "予約しています。パスポートと予約確認書です", "jaR": "Yoyaku shite imasu. Pasupooto to yoyaku kakuninsho desu", "tags": "reservation booking 預訂 護照"}, {"cat": "hotel", "yue": "我可唔可以早啲寄存行李？", "zh": "我可以先寄放行李嗎？", "en": "Can I store my luggage here?", "ja": "荷物を預かっていただけますか？", "jaR": "Nimotsu wo azukatte itadakemasu ka?", "tags": "luggage bag 寄存 行李"}, {"cat": "hotel", "yue": "唔該，可唔可以遲啲退房？", "zh": "可以延遲退房嗎？", "en": "Is late check-out possible?", "ja": "レイトチェックアウトはできますか？", "jaR": "Reito chekku-auto wa dekimasu ka?", "tags": "late checkout 延遲退房"}, {"cat": "hotel", "yue": "我將房卡鎖咗喺房入面", "zh": "我把房卡鎖在房間裡了", "en": "I locked my key card inside the room", "ja": "ルームキーを部屋に閉じ込めてしまいました", "jaR": "Ruumu kii wo heya ni tojikomete shimaimashita", "tags": "key card 鎖房 房卡"}, {"cat": "hotel", "yue": "唔該畀多兩條毛巾／枕頭／被我", "zh": "請多給我毛巾／枕頭／棉被", "en": "Could I have extra towels / pillows / a blanket?", "ja": "タオル／枕／毛布を追加でお願いします", "jaR": "Taoru / makura / moufu wo tsuika de onegai shimasu", "tags": "towel pillow blanket 毛巾 枕頭 被"}, {"cat": "hotel", "yue": "間房冷氣／暖氣唔著", "zh": "房間的冷氣／暖氣壞了", "en": "The air conditioning / heater isn't working", "ja": "エアコン／暖房が動きません", "jaR": "Eakon / danbou ga ugokimasen", "tags": "ac heater 冷氣 暖氣 壞咗"}, {"cat": "hotel", "yue": "有冇轉插頭可以借？", "zh": "有轉接插頭可以借嗎？", "en": "Do you have a power adapter I can borrow?", "ja": "変換プラグを借りられますか？", "jaR": "Henkan puragu wo kariraremasu ka?", "tags": "adapter plug 轉插 充電"}, {"cat": "hotel", "yue": "可唔可以幫我安排靜少少嘅房（近升降機）？", "zh": "可以安排安靜一點且靠近電梯的房間嗎？", "en": "Could we have a quiet room near the elevator?", "ja": "エレベーターに近い静かな部屋にしていただけますか？", "jaR": "Erebeetaa ni chikai shizuka na heya ni shite itadakemasu ka?", "tags": "quiet elevator 靜 升降機"}, {"cat": "hotel", "yue": "早餐幾點到幾點？喺邊層？", "zh": "早餐時間和樓層在哪裡？", "en": "What time and floor is breakfast?", "ja": "朝食は何時から何時まで、何階ですか？", "jaR": "Choushoku wa nanji kara nanji made, nankai desu ka?", "tags": "breakfast 早餐 樓層"}, {"cat": "hotel", "yue": "酒店有冇投幣洗衣機？", "zh": "飯店有自助洗衣機嗎？", "en": "Is there a coin laundry in the hotel?", "ja": "ホテルにコインランドリーはありますか？", "jaR": "Hoteru ni koin randorii wa arimasu ka?", "tags": "laundry wash 洗衣機 乾衣"}, {"cat": "hotel", "yue": "房入面 Wi-Fi 密碼係咩？", "zh": "房間的 Wi-Fi 密碼是什麼？", "en": "What is the Wi-Fi password?", "ja": "Wi-Fiのパスワードは何ですか？", "jaR": "Wi-Fi no pasuwaado wa nan desu ka?", "tags": "wifi password 密碼"}, {"cat": "hotel", "yue": "唔該可唔可以幫我叫的士去機場？", "zh": "可以幫我叫計程車去機場嗎？", "en": "Could you call a taxi to the airport for me?", "ja": "空港行きのタクシーを呼んでいただけますか？", "jaR": "Kuukou-yuki no takushii wo yonde itadakemasu ka?", "tags": "taxi airport 叫的士"}, {"cat": "hotel", "yue": "今日唔使執房，淨係換毛巾得啦", "zh": "今天不用打掃，只要換毛巾就好", "en": "No housekeeping needed today, just fresh towels please", "ja": "今日は清掃不要です、タオル交換だけお願いします", "jaR": "Kyou wa seisou fuyou desu, taoru koukan dake onegai shimasu", "tags": "housekeeping clean 執房 清潔"}, {"cat": "hotel", "yue": "間房有冇提供 BB 床／床圍？", "zh": "請問有嬰兒床或床圍嗎？", "en": "Do you provide a baby crib / bed guard?", "ja": "ベビーベッドやベッドガードはありますか？", "jaR": "Bebii beddo ya beddo gaado wa arimasu ka?", "tags": "crib guard bb床 床圍"}, {"cat": "hotel", "yue": "可唔可以幫我收住一件寄過嚟嘅包裹？", "zh": "可以幫我代收包裹嗎？", "en": "Can you hold a delivery package for me?", "ja": "私宛の荷物を受け取って預かっていただけますか？", "jaR": "Watashi-ate no nimotsu wo uketotte azukatte itadakemasu ka?", "tags": "package parcel 代收 包裹"}, {"cat": "hotel", "yue": "熱水唔夠熱／去水塞咗", "zh": "熱水不熱／排水孔堵住了", "en": "The hot water isn't working / the drain is clogged", "ja": "お湯が出ません／排水溝が詰まっています", "jaR": "Oyu ga demasen / haisuikou ga tsumatte imasu", "tags": "hot water shower drain 塞 熱水 浴室"}, {"cat": "shopping", "yue": "呢個幾多錢？", "zh": "這個多少錢？", "en": "How much is this?", "ja": "これはいくらですか？", "jaR": "Kore wa ikura desu ka?", "tags": "price cost 價錢 幾錢"}, {"cat": "shopping", "yue": "可唔可以退稅（Tax-free）？", "zh": "這裡可以退稅嗎？", "en": "Is tax-free shopping available here?", "ja": "免税手続きはできますか？", "jaR": "Menzei tetsuzuki wa dekimasu ka?", "tags": "tax free 免稅 退稅"}, {"cat": "shopping", "yue": "退稅櫃檯喺邊？", "zh": "退稅櫃檯在哪裡？", "en": "Where is the tax-free counter?", "ja": "免税カウンターはどこですか？", "jaR": "Menzei kauntaa wa doko desu ka?", "tags": "counter tax 櫃檯 退稅"}, {"cat": "shopping", "yue": "可唔可以試身／試戴？", "zh": "可以試穿／試戴嗎？", "en": "May I try this on?", "ja": "試着してもいいですか？", "jaR": "Shichaku shitemo ii desu ka?", "tags": "try on fit 試身 試穿"}, {"cat": "shopping", "yue": "有冇大啲／細啲嘅碼？", "zh": "有大一點／小一點的尺寸嗎？", "en": "Do you have a larger / smaller size?", "ja": "もっと大きい／小さいサイズはありますか？", "jaR": "Motto ookii / chiisai saizu wa arimasu ka?", "tags": "size 碼 尺寸"}, {"cat": "shopping", "yue": "有冇其他色？", "zh": "有其他顏色嗎？", "en": "Do you have this in another color?", "ja": "他の色はありますか？", "jaR": "Hoka no iro wa arimasu ka?", "tags": "color 顏色"}, {"cat": "shopping", "yue": "有冇全新未開嘅貨？", "zh": "有全新的商品嗎？", "en": "Do you have a brand new one in stock?", "ja": "新しい在庫はありますか？", "jaR": "Atarashii zaiko wa arimasu ka?", "tags": "new stock 新貨 存貨"}, {"cat": "shopping", "yue": "唔該我要個膠袋／紙袋", "zh": "請給我一個袋子", "en": "Could I have a bag, please?", "ja": "袋をいただけますか？", "jaR": "Fukuro wo itadakemasu ka?", "tags": "bag 膠袋 紙袋"}, {"cat": "shopping", "yue": "唔該畀收據／單我", "zh": "請給我收據", "en": "Could I have a receipt, please?", "ja": "レシートをいただけますか？", "jaR": "Reshiito wo itadakemasu ka?", "tags": "receipt 收據 單據"}, {"cat": "shopping", "yue": "可唔可以用信用卡／感應付款？", "zh": "可以刷卡或感應支付嗎？", "en": "Can I pay by credit card / contactless pay?", "ja": "クレジットカードやタッチ決済は使えますか？", "jaR": "Kurejitto kaado ya tacchi kessai wa tsukaemasu ka?", "tags": "card pay apple google 信用卡 碌卡"}, {"cat": "shopping", "yue": "我可唔可以淨係畀現金？", "zh": "我可以付現金嗎？", "en": "Can I pay in cash?", "ja": "現金で払えますか？", "jaR": "Genkin de haraemasu ka?", "tags": "cash 現金"}, {"cat": "shopping", "yue": "有冇得平少少／優惠券？", "zh": "有折扣或優惠券可以用嗎？", "en": "Is there any discount / coupon I can use?", "ja": "割引やクーポンは使えますか？", "jaR": "Waribiki ya kuupon wa tsukaemasu ka?", "tags": "discount coupon 折 優惠"}, {"cat": "shopping", "yue": "你哋幾點關門？", "zh": "請問幾點打烊？", "en": "What time do you close?", "ja": "何時に閉まりますか？", "jaR": "Nanji ni shimarimasu ka?", "tags": "closing hours 關門 營業時間"}, {"cat": "shopping", "yue": "呢件貨有瑕疵，可唔可以換一件？", "zh": "這件商品有瑕疵，可以更換嗎？", "en": "This item is defective; could I exchange it?", "ja": "不良品なので、交換していただけますか？", "jaR": "Furyouhin nanode, koukan shite itadakemasu ka?", "tags": "broken defective exchange 爛 壞 換貨"}, {"cat": "shopping", "yue": "可唔可以幫我包成禮物？", "zh": "可以幫我做禮物包裝嗎？", "en": "Could you gift-wrap this, please?", "ja": "プレゼント用に包んでいただけますか？", "jaR": "Purezento-you ni tsutsunde itadakemasu ka?", "tags": "gift wrap 包裝 禮物"}, {"cat": "shopping", "yue": "呢個可唔可以寄艙／帶上飛機？", "zh": "這個可以託運或帶上飛機嗎？", "en": "Can this be checked in or carried onto a plane?", "ja": "これは機内に持ち込めますか／預けられますか？", "jaR": "Kore wa kinai ni mochikomemasu ka / azukeraremasu ka?", "tags": "flight carry on 飛機 液體 電池"}, {"cat": "shopping", "yue": "我睇下先，唔該", "zh": "我先看看，謝謝", "en": "I'm just looking, thank you", "ja": "見ているだけです、ありがとうございます", "jaR": "Mite iru dake desu, arigatou gozaimasu", "tags": "browse 睇下先"}, {"cat": "shopping", "yue": "可唔可以幫我留貨？我陣間返嚟攞", "zh": "可以幫我保留嗎？我待會回來拿", "en": "Could you hold this for me? I'll come back shortly", "ja": "取り置きしていただけますか？後で戻ります", "jaR": "Torioki shite itadakemasu ka? Ato de modorimasu", "tags": "hold reserve 留貨"}, {"cat": "medical", "yue": "附近邊度有藥房？", "zh": "附近哪裡有藥局？", "en": "Where is the nearest pharmacy?", "ja": "近くに薬局はありますか？", "jaR": "Chikaku ni yakkyoku wa arimasu ka?", "tags": "pharmacy drugstore 藥房 藥局"}, {"cat": "medical", "yue": "我發燒／感覺唔舒服", "zh": "我發燒／身體不舒服", "en": "I have a fever / I don't feel well", "ja": "熱があります／具合が悪いです", "jaR": "Netsu ga arimasu / guai ga warui desu", "tags": "fever sick 發燒 唔舒服"}, {"cat": "medical", "yue": "我頭痛／喉嚨痛", "zh": "我頭痛／喉嚨痛", "en": "I have a headache / sore throat", "ja": "頭が痛い／喉が痛いです", "jaR": "Atama ga itai / nodo ga itai desu", "tags": "headache throat 頭痛 喉嚨痛"}, {"cat": "medical", "yue": "我肚痛／肚瀉", "zh": "我肚子痛／腹瀉", "en": "I have a stomachache / diarrhea", "ja": "お腹が痛い／下痢です", "jaR": "Onaka ga itai / geri desu", "tags": "stomach diarrhea 肚痛 肚瀉"}, {"cat": "medical", "yue": "我咳嗽／傷風流鼻水", "zh": "我咳嗽／感冒流鼻水", "en": "I have a cough / runny nose", "ja": "咳が出ます／鼻水が出ます", "jaR": "Seki ga demasu / hanamizu ga demasu", "tags": "cold cough 咳 感冒 鼻水"}, {"cat": "medical", "yue": "皮膚起紅疹／好痕", "zh": "皮膚出疹／發癢", "en": "I have a rash / it's very itchy", "ja": "発疹が出ています／とてもかゆいです", "jaR": "Hosshin ga dete imasu / totemo kayui desu", "tags": "rash itch 痕 紅疹 過敏"}, {"cat": "medical", "yue": "有冇暈車藥／止痛藥？", "zh": "請問有暈車藥／止痛藥嗎？", "en": "Do you have motion sickness medicine / painkillers?", "ja": "酔い止め薬／痛み止めはありますか？", "jaR": "Yoidome-gusuri / itamidome wa arimasu ka?", "tags": "painkiller motion 暈車 止痛"}, {"cat": "medical", "yue": "有冇退燒貼／探熱針？", "zh": "請問有退熱貼／體溫計嗎？", "en": "Do you have cooling fever patches / a thermometer?", "ja": "冷却シート／体温計はありますか？", "jaR": "Reikyaku shiito / taionkei wa arimasu ka?", "tags": "patch thermometer 退燒貼 探熱針"}, {"cat": "medical", "yue": "有冇膠布同消毒藥水？", "zh": "請問有OK繃和消毒藥水嗎？", "en": "Do you have band-aids and antiseptic?", "ja": "絆創膏と消毒液はありますか？", "jaR": "Bansoukou to shoudokueki wa arimasu ka?", "tags": "bandaid 膠布 消毒 整親"}, {"cat": "medical", "yue": "呢隻藥點樣食／每日幾次？", "zh": "這個藥怎麼吃／每天幾次？", "en": "How should I take this medicine / how many times a day?", "ja": "この薬はどう飲みますか／1日何回ですか？", "jaR": "Kono kusuri wa dou nomimasu ka / ichinichi nankai desu ka?", "tags": "dosage 份量 食藥"}, {"cat": "medical", "yue": "有冇啱小朋友食嘅藥？", "zh": "有適合小孩的藥嗎？", "en": "Do you have medicine suitable for children?", "ja": "子供用の薬はありますか？", "jaR": "Kodomo-you no kusuri wa arimasu ka?", "tags": "kids child medicine 小朋友 兒童藥"}, {"cat": "medical", "yue": "呢隻藥會唔會令人眼瞓？", "zh": "這個藥會讓人想睡嗎？", "en": "Will this medicine make me drowsy?", "ja": "この薬は眠くなりますか？", "jaR": "Kono kusuri wa nemuku narimasu ka?", "tags": "drowsy sleepy 眼瞓"}, {"cat": "medical", "yue": "我需要睇識講英文嘅醫生", "zh": "我需要看會說英語的醫生", "en": "I need to see an English-speaking doctor", "ja": "英語が話せる先生に診てもらいたいです", "jaR": "Eigo ga hanaseru sensei ni mite moraitai desu", "tags": "doctor clinic hospital 醫生 診所 醫院"}, {"cat": "medical", "yue": "請幫我搵最近嘅醫院／診所", "zh": "請幫我找最近的醫院／診所", "en": "Please help me find the nearest hospital / clinic", "ja": "一番近い病院／クリニックを教えてください", "jaR": "Ichiban chikai byouin / kurinikku wo oshiete kudasai", "tags": "hospital 醫院 急症"}, {"cat": "medical", "yue": "我需要醫療診斷書／收據去 claim 保險", "zh": "我需要診斷證明和收據申請保險理賠", "en": "I need a medical certificate and receipt for insurance", "ja": "保険請求用に診断書と領収書が必要です", "jaR": "Hoken seikyuu-you ni shindansho to ryoushuusho ga hitsuyou desu", "tags": "insurance 保險 證明 收據"}, {"cat": "medical", "yue": "我對以下藥物有敏感", "zh": "我對以下藥物過敏", "en": "I am allergic to the following medications", "ja": "次の薬にアレルギーがあります", "jaR": "Tsugi no kusuri ni arerugii ga arimasu", "tags": "drug allergy 藥物敏感"}, {"cat": "medical", "yue": "佢整親腳行唔到", "zh": "他／她扭傷腳無法走路", "en": "They hurt their foot/leg and can't walk", "ja": "足を怪我して歩けません", "jaR": "Ashi wo kega shite arukemasen", "tags": "injury sprain 扭親 跌親"}, {"cat": "medical", "yue": "我嘔／作悶", "zh": "我想吐／噁心", "en": "I'm vomiting / feeling nauseous", "ja": "吐き気があります／嘔吐しています", "jaR": "Hakike ga arimasu / outo shite imasu", "tags": "vomit nausea 嘔 作悶"}, {"cat": "emergency", "yue": "救命！唔該幫幫我！", "zh": "救命！請幫幫我！", "en": "Help! Please help me!", "ja": "助けてください！お願いします！", "jaR": "Tasukete kudasai! Onegai shimasu!", "tags": "help 救命 幫手"}, {"cat": "emergency", "yue": "唔該幫我報警", "zh": "請幫我報警", "en": "Please call the police", "ja": "警察を呼んでください", "jaR": "Keisatsu wo yonde kudasai", "tags": "police 報警 警察 110 999"}, {"cat": "emergency", "yue": "唔該幫我叫救護車", "zh": "請幫我叫救護車", "en": "Please call an ambulance", "ja": "救急車を呼んでください", "jaR": "Kyuukyuusha wo yonde kudasai", "tags": "ambulance 救護車 白車 119"}, {"cat": "emergency", "yue": "火燭啊！", "zh": "失火了！", "en": "Fire!", "ja": "火事です！", "jaR": "Kaji desu!", "tags": "fire 火燭 火警"}, {"cat": "emergency", "yue": "我唔見咗電話", "zh": "我弄丟了手機", "en": "I lost my phone", "ja": "スマートフォンをなくしました", "jaR": "Sumaatofon wo nakushimashita", "tags": "lost phone 手機 電話 唔見"}, {"cat": "emergency", "yue": "我唔見咗銀包", "zh": "我弄丟了錢包", "en": "I lost my wallet", "ja": "財布をなくしました", "jaR": "Saifu wo nakushimashita", "tags": "lost wallet 銀包 錢包 唔見"}, {"cat": "emergency", "yue": "我唔見咗護照", "zh": "我弄丟了護照", "en": "I lost my passport", "ja": "パスポートをなくしました", "jaR": "Pasupooto wo nakushimashita", "tags": "lost passport 護照 唔見"}, {"cat": "emergency", "yue": "我個細路走失咗！", "zh": "我的小孩走失了！", "en": "My child is missing / lost!", "ja": "子供がいなくなりました！", "jaR": "Kodomo ga inaku narimashita!", "tags": "lost child 走失 小朋友 急"}, {"cat": "emergency", "yue": "我畀人偷咗嘢", "zh": "我的東西被偷了", "en": "Something was stolen from me", "ja": "盗難に遭いました", "jaR": "Tounan ni aimashita", "tags": "stolen thief 偷 搶 失竊"}, {"cat": "emergency", "yue": "失物認領處喺邊度？", "zh": "失物招領處在哪裡？", "en": "Where is the lost and found?", "ja": "落とし物センターはどこですか？", "jaR": "Otoshimono sentaa wa doko desu ka?", "tags": "lost and found 失物認領"}, {"cat": "emergency", "yue": "唔該幫我聯絡領事館／大使館", "zh": "請幫我聯絡領事館／大使館", "en": "Please help me contact my embassy / consulate", "ja": "大使館／領事館に連絡するのを手伝ってください", "jaR": "Taishikan / ryoujikan ni renraku suru no wo tetsudatte kudasai", "tags": "embassy consulate 領事館 大使館"}, {"cat": "emergency", "yue": "我需要搵翻譯幫手", "zh": "我需要翻譯協助", "en": "I need an interpreter", "ja": "通訳が必要です", "jaR": "Tsuuyaku ga hitsuyou desu", "tags": "interpreter translate 翻譯"}, {"cat": "emergency", "yue": "唔該可唔可以借你個電話打畀屋企人？", "zh": "可以借我電話聯絡家人嗎？", "en": "Could I borrow a phone to call my family?", "ja": "家族に連絡するために電話を借りられますか？", "jaR": "Kazoku ni renraku suru tame ni denwa wo kariraremasu ka?", "tags": "phone call family 借電話"}, {"cat": "emergency", "yue": "最近嘅警察局喺邊度？", "zh": "最近的警察局在哪裡？", "en": "Where is the nearest police station?", "ja": "一番近い交番／警察署はどこですか？", "jaR": "Ichiban chikai kouban / keisatsusho wa doko desu ka?", "tags": "police station 差館 交番"}, {"cat": "emergency", "yue": "有冇危險？我哋安全未？", "zh": "這裡安全嗎？我們需要疏散嗎？", "en": "Is it safe here? Do we need to evacuate?", "ja": "ここは安全ですか？避難する必要がありますか？", "jaR": "Koko wa anzen desu ka? Hinan suru hitsuyou ga arimasu ka?", "tags": "earthquake tsunami evacuate 地震 安全 疏散"}, {"cat": "emergency", "yue": "我迷咗路，唔該睇下呢個地址", "zh": "我迷路了，請問怎麼去這個地方", "en": "I'm lost; could you look at this address?", "ja": "道に迷いました。この住所を教えていただけますか？", "jaR": "Michi ni mayoimashita. Kono juusho wo oshiete itadakemasu ka?", "tags": "lost 迷路 地址"}];
+
+  // ===== 2. STATE & STORAGE =====
+  const $ = (id) => document.getElementById(id);
+
+  function loadSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem('ct_settings_v2') || '{}');
+      return {
+        endpointMode: s.endpointMode || 'proxy',
+        proxyUrl: (s.proxyUrl !== undefined ? s.proxyUrl : DEFAULT_PROXY_URL),
+        proxyPin: s.proxyPin || '',
+        apiKey: s.apiKey || '',
+        modelId: s.modelId || DEFAULT_MODEL,
+        projectId: s.projectId || DEFAULT_PROJECT,
+        locationId: s.locationId || DEFAULT_LOCATION,
+        cacheFirst: s.cacheFirst !== false,
+        autoClearMedia: s.autoClearMedia !== false
+      };
+    } catch {
+      return {
+        endpointMode: 'proxy', proxyUrl: DEFAULT_PROXY_URL, proxyPin: '',
+        apiKey: '', modelId: DEFAULT_MODEL, projectId: DEFAULT_PROJECT,
+        locationId: DEFAULT_LOCATION, cacheFirst: true, autoClearMedia: true
+      };
+    }
+  }
+  function saveSettings() {
+    localStorage.setItem('ct_settings_v2', JSON.stringify(state.settings));
+    updateSettingsBtn();
+  }
+  function isConfigured() {
+    const s = state.settings;
+    if (s.endpointMode === 'proxy') return Boolean((s.proxyUrl || '').trim() && (s.proxyPin || '').trim());
+    return Boolean((s.apiKey || '').trim());
+  }
+
+  function loadCache() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('ct_history_v2') || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  }
+  function saveCache() {
+    const pinned = state.cache.filter(x => x.pinned).sort((a,b) => b.ts - a.ts);
+    const unpinned = state.cache.filter(x => !x.pinned).sort((a,b) => b.ts - a.ts);
+    const room = Math.max(0, MAX_CACHE - pinned.length);
+    state.cache = [...pinned, ...unpinned.slice(0, room)];
+    localStorage.setItem('ct_history_v2', JSON.stringify(state.cache));
+    updateBadges();
+    renderRecent();
+    renderCacheList();
+  }
+
+  const state = {
+    settings: loadSettings(),
+    cache: loadCache(),
+    softOffline: false,
+    // Translate tab
+    srcLang: 'auto',
+    dstLang: 'english',
+    tone: 'natural',
+    includePron: false,
+    imgBase64: null,
+    imgName: '',
+    imgSize: 0,
+    audioBase64: null,
+    audioMime: '',
+    audioName: '',
+    audioSize: 0,
+    output: { raw:'', orig:'', trans:'', note:'' },
+    // Recorder (shared)
+    mediaRec: null,
+    recChunks: [],
+    recTimer: null,
+    recSec: 0,
+    recTarget: null, // 'translate' | 'A' | 'B'
+    // Converse tab
+    langA: 'cantonese',
+    langB: 'japanese',
+    useGeminiAudio: true,
+    autoSpeak: true,
+    convPron: true,
+    flippedB: false,
+    convBusy: false,
+    speechRec: null,
+    speechSide: null,
+    convA: { dst:'', orig:'', pron:'' },
+    convB: { dst:'', orig:'', pron:'' },
+    convTurns: [],
+    convTotalHkd: 0,
+    pendingConvAudioSide: null,
+    // Phrasebook & Cache filters
+    phraseCat: 'all',
+    cacheType: 'all',
+    // Big modal
+    bigLang: 'english',
+    bigText: ''
+  };
+
+  // ===== 3. HELPERS =====
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[\u3000\s]+/g, ' ').trim(); }
+  function tokens(q) { return norm(q).split(/[\s,，、/]+/).filter(Boolean); }
+  function nowTime() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+  function fmtDur(sec) { return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`; }
+  function fmtSize(b) { return b >= 1048576 ? `${(b/1048576).toFixed(2)} MB` : `${Math.max(1, Math.round(b/1024))} KB`; }
+  function fmtHkd(hkd) { return hkd == null ? '' : `HK$${hkd < 0.01 ? hkd.toFixed(5) : hkd.toFixed(3)}`; }
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function isOffline() { return !navigator.onLine || state.softOffline; }
+
+  function parseTranslation(raw) {
+    const t = String(raw || '').trim();
+    if (!t) return { raw:'', orig:'', trans:'', note:'' };
+    const orig = (t.match(/【原文】\s*([\s\S]*?)(?:\n\s*【翻譯】|$)/) || [])[1]?.trim() || '';
+    const trM = (t.match(/【翻譯】\s*([\s\S]*?)(?:\n\s*【(?:備註|讀音)】|$)/) || [])[1]?.trim();
+    const trans = trM || t.split(/\n\s*備註：/)[0].trim();
+    const note = (t.match(/【(?:讀音|備註)】\s*([\s\S]*?)(?:\n\s*【|$)/) || [])[1]?.trim() || '';
+    return { raw: t, orig, trans, note };
+  }
+
+  function langGuidance(code) {
+    if (code === 'cantonese') return '廣東話要求：請自然使用香港慣用口語字（唔、係、喺、嘅、啲、咁、咗、緊、畀、睇）及地道香港表達。';
+    if (code === 'mandarin_tw') return '國語要求：請使用自然台灣口語與繁體中文（如：捷運、計程車、哪裡、怎麼樣）；切勿附加漢語拼音。';
+    if (code === 'mandarin_cn') return '普通話要求：請使用自然中國內地口語與簡體中文（如：地铁、出租车、哪里、怎么样）；切勿附加汉语拼音。';
+    return '';
+  }
+
+  function phraseTextFor(p, langCode) {
+    if (langCode === 'japanese') return [p.ja, p.jaR || ''];
+    if (langCode === 'cantonese') return [p.yue, ''];
+    if (langCode === 'mandarin_tw' || langCode === 'mandarin_cn') return [p.zh, ''];
+    return [p.en, ''];
+  }
+
+  // ===== 4. TTS =====
+  function speakText(text, langCode) {
+    const clean = String(text || '').trim();
+    if (!clean || !('speechSynthesis' in window)) {
+      toast('此瀏覽器不支援語音朗讀');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    const locale = (LANGS[langCode] || LANGS.english).locale;
+    u.lang = locale;
+    u.rate = 0.96;
+    const voices = window.speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang && v.lang.toLowerCase().replace('_','-') === locale.toLowerCase())
+      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(locale.split('-')[0].toLowerCase()));
+    if (match) u.voice = match;
+    window.speechSynthesis.speak(u);
+  }
+
+  // ===== 5. GEMINI / CLOUDFLARE WORKER API =====
+  function calcCostHkd(model, usage, hasAudio) {
+    const price = MODEL_PRICING[model];
+    if (!price || !usage) return null;
+    const promptTok = Number(usage.promptTokenCount || 0);
+    const outTok = Number(usage.candidatesTokenCount || 0) + Number(usage.thoughtsTokenCount || 0);
+    let inUsd = 0;
+    if (Array.isArray(usage.promptTokensDetails) && usage.promptTokensDetails.length) {
+      let acc = 0;
+      for (const d of usage.promptTokensDetails) {
+        const cnt = Number(d.tokenCount || 0);
+        acc += cnt;
+        const isAud = String(d.modality || '').toUpperCase() === 'AUDIO';
+        inUsd += (cnt / 1e6) * (isAud ? price.audioIn : price.inRate);
+      }
+      if (promptTok > acc) inUsd += ((promptTok - acc) / 1e6) * price.inRate;
+    } else {
+      inUsd = (promptTok / 1e6) * (hasAudio ? price.audioIn : price.inRate);
+    }
+    return (inUsd + (outTok / 1e6) * price.outRate) * USD_TO_HKD;
+  }
+
+  async function callGemini(parts, hasAudio, hasMedia) {
+    const s = state.settings;
+    const model = (s.modelId || DEFAULT_MODEL).trim();
+    let url = '';
+    const headers = { 'Content-Type': 'application/json' };
+    let payload;
+
+    if (s.endpointMode === 'proxy') {
+      url = (s.proxyUrl || '').trim().replace(/\/+$/, '');
+      if (!url) throw new Error('未填寫 Cloudflare Worker 代理網址');
+      if ((s.proxyPin || '').trim()) headers['X-App-Pin'] = s.proxyPin.trim();
+      payload = {
+        model,
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: 0.2 }
+      };
+    } else {
+      const key = encodeURIComponent((s.apiKey || '').trim());
+      if (s.endpointMode === 'project') {
+        const proj = encodeURIComponent((s.projectId || DEFAULT_PROJECT).trim());
+        const loc = (s.locationId || DEFAULT_LOCATION).trim().toLowerCase();
+        const host = loc === 'global' ? 'aiplatform.googleapis.com' : `${loc}-aiplatform.googleapis.com`;
+        url = `https://${host}/v1/projects/${proj}/locations/${encodeURIComponent(loc)}/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${key}`;
+      } else {
+        url = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${key}`;
+      }
+      payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: 0.2 }
+      };
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), hasMedia ? 60000 : 30000);
+    const t0 = performance.now();
+    let res;
+    try {
+      res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: ctrl.signal });
+    } catch (err) {
+      clearTimeout(timer);
+      const netErr = new Error(err.name === 'AbortError' ? '連線逾時' : '網絡連線失敗');
+      netErr.isNetwork = true;
+      throw netErr;
+    }
+    clearTimeout(timer);
+    const elapsedSec = (performance.now() - t0) / 1000;
+
+    let data;
+    try { data = await res.json(); } catch { throw new Error(`伺服器回應格式錯誤（HTTP ${res.status}）`); }
+
+    if (!res.ok) {
+      const msg = data?.error?.message || `HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+
+    const cand = data?.candidates?.[0];
+    const resParts = cand?.content?.parts || [];
+    const text = resParts.filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text).join('').trim();
+    if (!text) throw new Error(cand?.finishReason ? `API 未回傳文字（${cand.finishReason}）` : 'API 冇回傳翻譯文字');
+
+    return { text, costHkd: calcCostHkd(model, data.usageMetadata, hasAudio), elapsedSec };
+  }
+
+  // ===== 6. CACHE OPERATIONS =====
+  function upsertCache({ kind, srcLang, dstLang, tone, notes, src, restoreText, dst }) {
+    const key = norm(restoreText || src);
+    const isDedup = kind === '文字' || kind === '💬 對話';
+    const idx = isDedup ? state.cache.findIndex(x =>
+      (x.kind === '文字' || x.kind === '💬 對話') &&
+      norm(x.restoreText || x.src) === key &&
+      x.dstLang === dstLang && x.tone === tone && x.notes === notes
+    ) : -1;
+
+    const now = Date.now();
+    if (idx >= 0) {
+      const old = state.cache.splice(idx, 1)[0];
+      state.cache.unshift({ ...old, time: nowTime(), ts: now, src: src.slice(0,2000), restoreText: (restoreText||'').slice(0,2000), dst: dst.slice(0,2000), hits: (old.hits || 1) + 1 });
+    } else {
+      state.cache.unshift({
+        id: `${now}-${Math.random().toString(36).slice(2,6)}`,
+        time: nowTime(), ts: now, kind, srcLang, dstLang, tone, notes,
+        src: src.slice(0,2000), restoreText: (restoreText||'').slice(0,2000), dst: dst.slice(0,2000),
+        pinned: false, hits: 1
+      });
+    }
+    saveCache();
+  }
+
+  function findExactCache(text, dstLang, tone, notes, strict) {
+    const k = norm(text);
+    if (!k) return null;
+    for (const x of state.cache) {
+      if (norm(x.restoreText || x.src) !== k || x.dstLang !== dstLang) continue;
+      if (!strict) return x;
+      if ((x.kind === '文字' || x.kind === '💬 對話') && x.tone === tone && x.notes === notes) return x;
+    }
+    return null;
+  }
+
+  function searchCache(q, typeFilter = 'all', langFilter = 'all') {
+    const toks = tokens(q), fullQ = norm(q);
+    const out = [];
+    for (const it of state.cache) {
+      if (typeFilter === 'pinned' && !it.pinned) continue;
+      if (typeFilter === 'text' && (it.kind.includes('圖片') || it.kind.includes('音訊') || it.kind.includes('對話'))) continue;
+      if (typeFilter === 'conv' && !it.kind.includes('對話')) continue;
+      if (typeFilter === 'image' && !it.kind.includes('圖片')) continue;
+      if (typeFilter === 'audio' && !it.kind.includes('音訊')) continue;
+      if (langFilter !== 'all' && it.dstLang !== langFilter) continue;
+      if (!toks.length) { out.push([it, it.pinned ? 10 : 1]); continue; }
+      const hay = norm(`${it.src} ${it.restoreText} ${it.dst}`);
+      if (!toks.every(t => hay.includes(t))) continue;
+      let sc = it.pinned ? 5 : 0;
+      if (norm(it.restoreText || it.src) === fullQ) sc += 100;
+      else if (norm(it.src).includes(fullQ)) sc += 30;
+      else if (norm(it.dst).includes(fullQ)) sc += 15;
+      out.push([it, sc]);
+    }
+    out.sort((a,b) => b[1] - a[1] || b[0].ts - a[0].ts);
+    return out.map(x => x[0]);
+  }
+
+  function searchPhrases(q, catId = 'all') {
+    const toks = tokens(q), fullQ = norm(q);
+    const out = [];
+    for (const p of OFFLINE_PHRASES) {
+      if (catId !== 'all' && p.cat !== catId) continue;
+      if (!toks.length) { out.push([p, 1]); continue; }
+      const hay = norm(`${p.yue} ${p.zh} ${p.en} ${p.ja} ${p.jaR} ${p.tags}`);
+      if (!toks.every(t => hay.includes(t))) continue;
+      let sc = 0;
+      if (norm(p.yue).includes(fullQ) || norm(p.zh).includes(fullQ)) sc += 20;
+      if (norm(p.en).includes(fullQ) || norm(p.ja).includes(fullQ)) sc += 15;
+      if (norm(p.tags).includes(fullQ)) sc += 10;
+      out.push([p, sc]);
+    }
+    if (toks.length) out.sort((a,b) => b[1] - a[1]);
+    return out.map(x => x[0]);
+  }
+
+  // ===== 7. AUDIO RECORDING (iOS Safari + Android Chrome) =====
+  function pickRecorderMime() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/aac'];
+    for (const m of candidates) {
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m;
+    }
+    return '';
+  }
+
+  async function startRecording(target, maxSec, onTick, onDone, onErr) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      onErr('瀏覽器不支援錄音，請確保使用 HTTPS 網址並允許麥克風權限。');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = pickRecorderMime();
+      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      state.mediaRec = rec;
+      state.recChunks = [];
+      state.recSec = 0;
+      state.recTarget = target;
+
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.recChunks.push(e.data); };
+      rec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        clearInterval(state.recTimer);
+        state.recTimer = null;
+        const dur = state.recSec;
+        const actualMime = (rec.mimeType || mime || 'audio/mp4').split(';')[0];
+        const blob = new Blob(state.recChunks, { type: actualMime });
+        state.mediaRec = null;
+        state.recTarget = null;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const b64 = String(reader.result || '').split(',')[1] || '';
+          onDone(b64, actualMime, blob.size, dur);
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      rec.start();
+      onTick(0);
+      state.recTimer = setInterval(() => {
+        state.recSec++;
+        onTick(state.recSec);
+        if (state.recSec >= maxSec && state.mediaRec && state.mediaRec.state === 'recording') {
+          state.mediaRec.stop();
+        }
+      }, 1000);
+    } catch (e) {
+      onErr('未獲麥克風權限或啟動失敗，請喺瀏覽器設定允許麥克風。');
+    }
+  }
+
+  function stopRecording() {
+    if (state.mediaRec && state.mediaRec.state === 'recording') {
+      state.mediaRec.stop();
+    }
+  }
+
+  // ===== 8. TRANSLATE TAB LOGIC =====
+  function showStatus(msg, type = 'ok', showForceBtn = false) {
+    const box = $('statusBox');
+    if (!msg) { box.className = 'status-box'; box.innerHTML = ''; return; }
+    box.className = `status-box show ${type}`;
+    box.innerHTML = `<div>${escHtml(msg)}</div>` + (showForceBtn ? `<button id="btnForceApi" class="btn btn-sm" style="margin-top:6px;">🔄 重新呼叫 API</button>` : '');
+    if (showForceBtn) {
+      $('btnForceApi').onclick = () => doTranslate(true);
+    }
+  }
+
+  function renderOutput() {
+    const o = state.output;
+    const origEl = $('resOrig'), transEl = $('resTrans'), noteEl = $('resNote');
+    if (o.orig) { origEl.textContent = `原文：${o.orig}`; origEl.classList.remove('hidden'); }
+    else origEl.classList.add('hidden');
+
+    if (o.trans) {
+      transEl.textContent = o.trans;
+      transEl.classList.remove('placeholder');
+    } else {
+      transEl.textContent = LANGS[state.dstLang].ph;
+      transEl.classList.add('placeholder');
+    }
+
+    if (o.note) { noteEl.textContent = o.note; noteEl.classList.remove('hidden'); }
+    else noteEl.classList.add('hidden');
+
+    const disabled = !o.trans;
+    $('btnSpeak').disabled = disabled;
+    $('btnBig').disabled = disabled;
+    $('btnCopy').disabled = disabled;
+  }
+
+  function clearMedia() {
+    state.imgBase64 = null; state.imgName = ''; state.imgSize = 0;
+    state.audioBase64 = null; state.audioMime = ''; state.audioName = ''; state.audioSize = 0;
+    $('imgPreviewBox').classList.add('hidden');
+    $('audioPreviewBox').classList.add('hidden');
+    $('fileCam').value = ''; $('fileGallery').value = ''; $('fileAudio').value = '';
+  }
+
+  function resetForNewMedia(label) {
+    $('inputText').value = '';
+    state.output = { raw:'', orig:'', trans:'', note:'' };
+    $('metaSummary').textContent = '—';
+    $('fallbackBox').classList.add('hidden');
+    renderOutput();
+    showStatus(`已載入新${label}，撳「立即翻譯」開始辨識`, 'ok');
+  }
+
+  function handleImageFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1600;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const r = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * r); h = Math.round(h * r);
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = cv.toDataURL('image/jpeg', 0.85);
+        const b64 = dataUrl.split(',')[1];
+        clearMedia();
+        resetForNewMedia('圖片');
+        state.imgBase64 = b64;
+        state.imgName = file.name || '相片.jpg';
+        state.imgSize = Math.round(b64.length * 0.75);
+        $('imgMeta').textContent = `📷 ${state.imgName}（${fmtSize(state.imgSize)}）`;
+        $('imgPreview').src = dataUrl;
+        $('imgPreviewBox').classList.remove('hidden');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function inferAudioMime(name, fallback) {
+    if (fallback && fallback.startsWith('audio/')) return fallback.split(';')[0];
+    const ext = (name || '').split('.').pop().toLowerCase();
+    return ({ mp3:'audio/mpeg', m4a:'audio/mp4', mp4:'audio/mp4', aac:'audio/aac', wav:'audio/wav', ogg:'audio/ogg', webm:'audio/webm', flac:'audio/flac' })[ext] || 'audio/mp4';
+  }
+
+  function renderFallback(q) {
+    const cHits = searchCache(q).slice(0, 3);
+    const pHits = searchPhrases(q).slice(0, 3);
+    const box = $('fallbackBox');
+    if (!cHits.length && !pHits.length) { box.classList.add('hidden'); return; }
+    let html = '';
+    for (const c of cHits) {
+      const tr = parseTranslation(c.dst).trans;
+      html += `<div class="lang-box" style="cursor:pointer;" data-fb-cache="${escHtml(c.id)}"><strong>${escHtml(tr)}</strong><div class="muted">快取 · ${escHtml(c.src)}</div></div>`;
+    }
+    for (const p of pHits) {
+      const [txt, rom] = phraseTextFor(p, state.dstLang);
+      html += `<div class="lang-box"><strong>${escHtml(txt)}</strong><div class="muted">句庫 · ${escHtml(p.yue)}</div>
+        <div class="row" style="margin-top:4px;gap:6px;">
+          <button class="btn btn-sm" data-fb-speak="${escHtml(txt)}">🔊 朗讀</button>
+          <button class="btn btn-sm" data-fb-big="${escHtml(txt)}" data-fb-src="${escHtml(p.yue)}" data-fb-rom="${escHtml(rom)}">🖥️ 大字</button>
+        </div></div>`;
+    }
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+    box.querySelectorAll('[data-fb-cache]').forEach(el => {
+      el.onclick = () => {
+        const it = state.cache.find(x => x.id === el.dataset.fbCache);
+        if (it) loadCacheItemToTranslate(it);
+      };
+    });
+    box.querySelectorAll('[data-fb-speak]').forEach(el => {
+      el.onclick = () => speakText(el.dataset.fbSpeak, state.dstLang);
+    });
+    box.querySelectorAll('[data-fb-big]').forEach(el => {
+      el.onclick = () => openBigModal(el.dataset.fbBig, state.dstLang, el.dataset.fbSrc, el.dataset.fbRom);
+    });
+  }
+
+  async function doTranslate(bypassCache = false) {
+    if (state.recTarget === 'translate') { toast('請先停止錄音'); return; }
+    const text = $('inputText').value.trim();
+    const hasImg = Boolean(state.imgBase64);
+    const hasAud = Boolean(state.audioBase64);
+
+    if (!text && !hasImg && !hasAud) { showStatus('請輸入文字，或影相／錄音。', 'err'); return; }
+    if (state.srcLang !== 'auto' && state.srcLang === state.dstLang) { showStatus('原文同目標語言相同，請先切換。', 'err'); return; }
+
+    const wantPron = state.includePron && LANGS[state.dstLang].pron;
+    const isTextOnly = !hasImg && !hasAud && Boolean(text);
+
+    showStatus('');
+    $('fallbackBox').classList.add('hidden');
+
+    if (isTextOnly && !bypassCache && (state.settings.cacheFirst || isOffline())) {
+      const hit = findExactCache(text, state.dstLang, state.tone, wantPron, true);
+      if (hit) {
+        hit.hits = (hit.hits || 1) + 1; hit.ts = Date.now(); saveCache();
+        state.output = parseTranslation(hit.dst);
+        $('metaSummary').textContent = '⚡ 快取 · HK$0';
+        renderOutput();
+        showStatus('已用本機快取結果（唔扣 Token）。', 'ok', true);
+        return;
+      }
+    }
+
+    if (isOffline()) {
+      if (isTextOnly) {
+        const loose = findExactCache(text, state.dstLang, state.tone, wantPron, false);
+        if (loose) {
+          state.output = parseTranslation(loose.dst);
+          $('metaSummary').textContent = '⚡ 離線快取 · HK$0';
+          renderOutput();
+          showStatus('離線模式：已套用舊快取紀錄。', 'ok');
+          return;
+        }
+        state.output = { raw:'', orig:'', trans:'', note:'' };
+        renderOutput();
+        showStatus('目前離線，已從句庫同快取搵相關內容：', 'warn');
+        renderFallback(text);
+      } else {
+        showStatus('離線模式無法辨識圖片或音訊。', 'warn');
+      }
+      return;
+    }
+
+    if (!isConfigured()) {
+      openSettings();
+      showStatus('請先喺右上角「⚙️ 設定」填入存取密碼 PIN（或 API 金鑰），亦可用免費 Google 翻譯。', 'err');
+      return;
+    }
+
+    const promptLines = [
+      '你是一位精通香港廣東話、台灣國語、內地普通話、英文及日文的專業翻譯。',
+      `來源語言：${LANGS[state.srcLang].prompt}`,
+      `目標語言：${LANGS[state.dstLang].prompt}`,
+      `語氣：${TONES[state.tone].rule}`,
+      '嚴格規則：絕對不要為國語或普通話加上任何漢語拼音。'
+    ];
+    const g = langGuidance(state.dstLang);
+    if (g) promptLines.push(g);
+
+    if (hasImg || hasAud) {
+      promptLines.push(`任務：請準確辨識${hasImg ? '附帶圖片' : '附帶音訊'}內容並翻譯成目標語言。`);
+      if (text) promptLines.push(`補充指示：${text}`);
+      promptLines.push('輸出格式（直接跟標籤輸出，唔好加多餘開場白或 Markdown 星號）：\n【原文】\n（準確轉寫重點原文；中英夾雜如實保留英文）\n\n【翻譯】\n（目標語言翻譯；條目或餐牌請保持清晰分行）');
+      if (wantPron) {
+        promptLines.push(state.dstLang === 'japanese' ? '\n【讀音】\n（日文平假名／羅馬音，簡短清晰）' : '\n【讀音】\n（廣東話粵拼 Jyutping，簡短清晰）');
+      }
+    } else if (wantPron) {
+      promptLines.push(`輸出格式（唔好加多餘開場白或 Markdown 星號）：\n【翻譯】\n（翻譯結果）\n\n【讀音】\n${state.dstLang === 'japanese' ? '（日文平假名／羅馬音）' : '（廣東話粵拼 Jyutping）'}`);
+      promptLines.push(`\n原文：\n${text}`);
+    } else {
+      promptLines.push('輸出規則：直接輸出翻譯結果，不要解釋、不要加引號或多餘前言。');
+      promptLines.push(`\n原文：\n${text}`);
+    }
+
+    const parts = [];
+    if (hasImg) parts.push({ inlineData: { mimeType: 'image/jpeg', data: state.imgBase64 } });
+    if (hasAud) parts.push({ inlineData: { mimeType: state.audioMime || 'audio/mp4', data: state.audioBase64 } });
+    parts.push({ text: promptLines.join('\n') });
+
+    const btn = $('btnTranslate');
+    btn.disabled = true; btn.textContent = '翻譯中…';
+    try {
+      const res = await callGemini(parts, hasAud, hasImg || hasAud);
+      const parsed = parseTranslation(res.text);
+      const kind = hasImg ? '📷 圖片' : (hasAud ? '🎙️ 音訊' : '文字');
+      const srcSummary = (hasImg || hasAud) ? `${kind}${text ? '：' + text : ''}` : text;
+
+      upsertCache({
+        kind, srcLang: state.srcLang, dstLang: state.dstLang, tone: state.tone, notes: wantPron,
+        src: srcSummary, restoreText: text || parsed.orig, dst: res.text
+      });
+
+      state.output = parsed;
+      const hkd = fmtHkd(res.costHkd);
+      $('metaSummary').textContent = `${res.elapsedSec.toFixed(2)}s${hkd ? ' · ' + hkd : ''}`;
+      renderOutput();
+
+      if ((hasImg || hasAud) && state.settings.autoClearMedia) {
+        clearMedia();
+        $('inputText').value = '';
+        toast('翻譯完成，已自動清除圖片／音訊');
+      }
+    } catch (e) {
+      if (e.isNetwork) {
+        state.softOffline = true; updateNetUI();
+        if (isTextOnly) {
+          const loose = findExactCache(text, state.dstLang, state.tone, wantPron, false);
+          if (loose) {
+            state.output = parseTranslation(loose.dst);
+            $('metaSummary').textContent = '⚡ 快取 · HK$0';
+            renderOutput();
+            showStatus(`${e.message}，已改用本機快取。`, 'warn');
+          } else {
+            showStatus(`${e.message}，已從句庫同快取搵相關內容：`, 'warn');
+            renderFallback(text);
+          }
+        } else {
+          showStatus(`${e.message}（圖片／音訊辨識需要連網）。`, 'warn');
+        }
+      } else {
+        showStatus(`呼叫失敗：${e.message}`, 'err');
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = '立即翻譯';
+    }
+  }
+
+  function loadCacheItemToTranslate(it) {
+    state.srcLang = LANGS[it.srcLang] ? it.srcLang : 'auto';
+    state.dstLang = LANGS[it.dstLang] && it.dstLang !== 'auto' ? it.dstLang : 'english';
+    $('srcLang').value = state.srcLang;
+    $('dstLang').value = state.dstLang;
+    clearMedia();
+    $('inputText').value = it.restoreText || it.src || '';
+    state.output = parseTranslation(it.dst);
+    $('metaSummary').textContent = '⚡ 快取 · HK$0';
+    showStatus('');
+    $('fallbackBox').classList.add('hidden');
+    renderOutput();
+    switchTab('translate');
+    renderPhraseList();
+  }
+
+  // ===== 9. CONVERSE TAB LOGIC =====
+  function renderConvPanels() {
+    const lA = LANGS[state.langA], lB = LANGS[state.langB];
+    $('convInputA').placeholder = lA.hint;
+    $('convInputB').placeholder = lB.hint;
+
+    if (state.recTarget !== 'A' && state.speechSide !== 'A') {
+      $('btnMicA').textContent = `🎙️ ${lA.mic}`;
+      $('btnMicA').classList.remove('rec');
+    }
+    if (state.recTarget !== 'B' && state.speechSide !== 'B') {
+      $('btnMicB').textContent = `🎙️ ${lB.mic}`;
+      $('btnMicB').classList.remove('rec');
+    }
+
+    // Display A
+    const dA = $('convDstA');
+    if (state.convA.dst) { dA.textContent = state.convA.dst; dA.classList.remove('placeholder'); }
+    else { dA.textContent = lA.ph; dA.classList.add('placeholder'); }
+    $('convPronA').textContent = state.convA.pron;
+    $('convPronA').classList.toggle('hidden', !(state.convPron && state.convA.pron));
+    $('convOrigA').textContent = state.convA.orig;
+    $('convOrigA').classList.toggle('hidden', !state.convA.orig);
+    $('btnSpeakA').disabled = !state.convA.dst;
+    $('btnBigA').disabled = !state.convA.dst;
+
+    // Display B
+    const dB = $('convDstB');
+    if (state.convB.dst) { dB.textContent = state.convB.dst; dB.classList.remove('placeholder'); }
+    else { dB.textContent = lB.ph; dB.classList.add('placeholder'); }
+    $('convPronB').textContent = state.convB.pron;
+    $('convPronB').classList.toggle('hidden', !(state.convPron && state.convB.pron));
+    $('convOrigB').textContent = state.convB.orig;
+    $('convOrigB').classList.toggle('hidden', !state.convB.orig);
+    $('btnSpeakB').disabled = !state.convB.dst;
+    $('btnBigB').disabled = !state.convB.dst;
+
+    $('panelB').classList.toggle('flipped', state.flippedB);
+    $('btnFlipB').classList.toggle('active', state.flippedB);
+  }
+
+  function showConvNotice(msg) {
+    const el = $('convNotice');
+    if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+    el.textContent = msg; el.classList.add('show');
+  }
+
+  function renderConvLog() {
+    $('convLogMeta').innerHTML = `<strong>紀錄（${state.convTurns.length} 句 · ${state.convTotalHkd > 0 ? fmtHkd(state.convTotalHkd) : 'HK$0'}）</strong>`;
+    const list = $('convLogList');
+    if (!state.convTurns.length) {
+      list.innerHTML = '<div class="muted" style="text-align:center;padding:8px;">未有對話紀錄</div>';
+      return;
+    }
+    list.innerHTML = state.convTurns.map((t, i) => `
+      <div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--border);">
+        <div class="grow">
+          <div style="font-size:13px;font-weight:600;">${escHtml(t.dst)}</div>
+          <div class="muted" style="font-size:11px;">${LANGS[t.srcLang].short}→${LANGS[t.dstLang].short}：${escHtml(t.orig)}</div>
+        </div>
+        <button class="btn btn-sm" data-turn-speak="${i}">🔊</button>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-turn-speak]').forEach(b => {
+      b.onclick = () => {
+        const t = state.convTurns[Number(b.dataset.turnSpeak)];
+        if (t) speakText(t.dst, t.dstLang);
+      };
+    });
+  }
+
+  function applyConvTurn({ speakerSide, targetSide, srcLang, dstLang, orig, dst, pron, hkd }) {
+    if (targetSide === 'B') state.convB = { dst, orig, pron };
+    else state.convA = { dst, orig, pron };
+    state.convTotalHkd += hkd;
+    state.convTurns.push({ side: speakerSide, srcLang, dstLang, orig, dst, pron, time: nowTime(), hkd });
+    if (speakerSide === 'A') $('convInputA').value = '';
+    else $('convInputB').value = '';
+    $('convStatus').textContent = `${state.convTurns.length} 回合`;
+    renderConvPanels();
+    renderConvLog();
+    if (state.autoSpeak) speakText(dst, dstLang);
+  }
+
+  async function processConvTurn(speakerSide, { text = '', audioBase64 = null, audioMime = '' } = {}) {
+    if (state.convBusy) return;
+    const targetSide = speakerSide === 'A' ? 'B' : 'A';
+    const srcLang = speakerSide === 'A' ? state.langA : state.langB;
+    const dstLang = speakerSide === 'A' ? state.langB : state.langA;
+    const hasAud = Boolean(audioBase64);
+    const clean = text.trim();
+    if (!hasAud && !clean) return;
+    if (srcLang === dstLang) { showConvNotice('兩邊語言相同，請先切換。'); return; }
+
+    showConvNotice('');
+    const wantPron = state.convPron && LANGS[dstLang].pron;
+
+    if (!hasAud && (state.settings.cacheFirst || isOffline())) {
+      const hit = findExactCache(clean, dstLang, 'natural', wantPron, true)
+        || (isOffline() ? findExactCache(clean, dstLang, 'natural', false, false) : null);
+      if (hit) {
+        const p = parseTranslation(hit.dst);
+        hit.hits = (hit.hits || 1) + 1; hit.ts = Date.now(); saveCache();
+        applyConvTurn({ speakerSide, targetSide, srcLang, dstLang, orig: clean, dst: p.trans, pron: wantPron ? p.note : '', hkd: 0 });
+        toast('快取命中（HK$0）');
+        return;
+      }
+    }
+
+    if (isOffline()) {
+      if (!hasAud) {
+        const hits = searchPhrases(clean);
+        if (hits.length) {
+          const [dstTxt, rom] = phraseTextFor(hits[0], dstLang);
+          applyConvTurn({ speakerSide, targetSide, srcLang, dstLang, orig: hits[0].yue, dst: dstTxt, pron: rom, hkd: 0 });
+          showConvNotice('離線模式：已配對最相近嘅常用句。');
+          return;
+        }
+      }
+      showConvNotice('目前離線，請去「句庫」查常用句或等有網再試。');
+      return;
+    }
+
+    if (!isConfigured()) {
+      openSettings();
+      showConvNotice('請先喺右上角「⚙️ 設定」填入存取密碼 PIN（或 API 金鑰）。');
+      return;
+    }
+
+    state.convBusy = true;
+    $('convStatus').textContent = hasAud ? '辨識翻譯中…' : '翻譯中…';
+    try {
+      const parts = [];
+      if (hasAud) parts.push({ inlineData: { mimeType: audioMime || 'audio/mp4', data: audioBase64 } });
+      const lines = [
+        '你是一位面對面即時口譯員，精通香港廣東話、台灣國語、內地普通話、英文及日文。',
+        `說話者語言：${LANGS[srcLang].prompt}`,
+        `目標語言：${LANGS[dstLang].prompt}`,
+        '要求：自然口語、簡潔順口。嚴格禁止為國語或普通話加上任何漢語拼音。'
+      ];
+      const g = langGuidance(dstLang);
+      if (g) lines.push(g);
+      lines.push(hasAud ? '請準確轉寫錄音內容並翻譯成目標語言。' : `說話原文：\n${clean}`);
+      lines.push('輸出格式（嚴格跟以下標籤，唔好加多餘前言或星號）：\n【原文】\n（說話原文）\n【翻譯】\n（目標語言翻譯）');
+      if (wantPron) lines.push(dstLang === 'japanese' ? '【讀音】\n（日文平假名／羅馬音）' : '【讀音】\n（廣東話粵拼 Jyutping）');
+      parts.push({ text: lines.join('\n') });
+
+      const res = await callGemini(parts, hasAud, hasAud);
+      const parsed = parseTranslation(res.text);
+      const orig = parsed.orig || clean;
+      const dst = parsed.trans || res.text;
+      const pron = wantPron ? parsed.note : '';
+
+      upsertCache({
+        kind: '💬 對話', srcLang, dstLang, tone: 'natural', notes: wantPron,
+        src: orig, restoreText: orig,
+        dst: `【翻譯】\n${dst}${pron ? '\n\n【讀音】\n' + pron : ''}`
+      });
+
+      applyConvTurn({ speakerSide, targetSide, srcLang, dstLang, orig, dst, pron, hkd: res.costHkd || 0 });
+    } catch (e) {
+      if (e.isNetwork) { state.softOffline = true; updateNetUI(); }
+      showConvNotice(`翻譯失敗：${e.message}`);
+      $('convStatus').textContent = state.convTurns.length ? `${state.convTurns.length} 回合` : '待命中';
+    } finally {
+      state.convBusy = false;
+    }
+  }
+
+  function handleConvMic(side) {
+    if (state.convBusy) return;
+    showConvNotice('');
+    if (state.recTarget === 'A' || state.recTarget === 'B') { stopRecording(); return; }
+    if (state.speechRec) { state.speechRec.stop(); return; }
+
+    const lang = LANGS[side === 'A' ? state.langA : state.langB];
+    const btn = $(side === 'A' ? 'btnMicA' : 'btnMicB');
+    const input = $(side === 'A' ? 'convInputA' : 'convInputB');
+
+    if (!state.useGeminiAudio) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showConvNotice('此瀏覽器不支援系統語音字幕，請轉用「Gemini 錄音（最準）」。');
+        return;
+      }
+      const sr = new SR();
+      sr.lang = lang.locale;
+      sr.interimResults = true;
+      sr.continuous = false;
+      state.speechRec = sr;
+      state.speechSide = side;
+      btn.textContent = `⏹ ${lang.stop}`;
+      btn.classList.add('rec');
+      $('convStatus').textContent = '聆聽中…';
+      let finalTxt = '';
+      sr.onresult = (e) => {
+        let t = '';
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        finalTxt = t.trim();
+        input.value = finalTxt;
+      };
+      sr.onerror = (e) => {
+        showConvNotice(`語音辨識錯誤：${e.error}`);
+      };
+      sr.onend = () => {
+        state.speechRec = null;
+        state.speechSide = null;
+        renderConvPanels();
+        const spoken = finalTxt || input.value.trim();
+        if (spoken) processConvTurn(side, { text: spoken });
+        else $('convStatus').textContent = state.convTurns.length ? `${state.convTurns.length} 回合` : '待命中';
+      };
+      sr.start();
+      return;
+    }
+
+    startRecording(
+      side, 60,
+      (sec) => {
+        btn.textContent = `⏹ ${fmtDur(sec)}`;
+        btn.classList.add('rec');
+        $('convStatus').textContent = '錄音中… 再撳停止';
+      },
+      (b64, mime) => {
+        renderConvPanels();
+        if (b64) processConvTurn(side, { audioBase64: b64, audioMime: mime });
+      },
+      (err) => {
+        renderConvPanels();
+        showConvNotice(err);
+      }
+    );
+  }
+
+  // ===== 10. PHRASEBOOK & CACHE RENDERERS =====
+  function renderPhraseCats() {
+    const box = $('phraseCats');
+    box.innerHTML = PHRASE_CATEGORIES.map(c => {
+      const cnt = c.id === 'all' ? OFFLINE_PHRASES.length : OFFLINE_PHRASES.filter(p => p.cat === c.id).length;
+      return `<button class="chip ${state.phraseCat === c.id ? 'active' : ''}" data-cat="${c.id}">${escHtml(c.label)} (${cnt})</button>`;
+    }).join('');
+    box.querySelectorAll('[data-cat]').forEach(b => {
+      b.onclick = () => { state.phraseCat = b.dataset.cat; renderPhraseCats(); renderPhraseList(); };
+    });
+  }
+
+  function catLabel(id) {
+    const c = PHRASE_CATEGORIES.find(x => x.id === id);
+    return c ? c.label : id;
+  }
+
+  function renderPhraseList() {
+    const q = $('phraseSearch').value;
+    const list = searchPhrases(q, state.phraseCat);
+    $('phraseMeta').textContent = `${list.length} / ${OFFLINE_PHRASES.length} 句（全離線）`;
+    const box = $('phraseList');
+    if (!list.length) {
+      box.innerHTML = '<div class="muted" style="text-align:center;padding:30px;">搵唔到相關常用句</div>';
+      return;
+    }
+    box.innerHTML = list.map((p, idx) => {
+      const [tTxt, tRom] = phraseTextFor(p, state.dstLang);
+      return `<div class="card" style="padding:11px;margin-bottom:8px;">
+        <span class="badge">${escHtml(catLabel(p.cat))}</span>
+        <div style="font-size:16px;font-weight:700;margin-top:5px;">${escHtml(p.yue)}</div>
+        <div class="muted">${escHtml(p.zh)}</div>
+        <div class="lang-box ${state.dstLang==='english'?'hl':''}"><span class="lang-tag">EN</span>${escHtml(p.en)}</div>
+        <div class="lang-box ${state.dstLang==='japanese'?'hl':''}">
+          <div><span class="lang-tag">JA</span>${escHtml(p.ja)}</div>
+          ${p.jaR ? `<div class="muted" style="font-size:11px;margin-top:2px;">${escHtml(p.jaR)}</div>` : ''}
+        </div>
+        <div class="chips" style="margin-top:8px;">
+          <button class="btn btn-sm" data-p-en="${idx}">🔊 EN</button>
+          <button class="btn btn-sm" data-p-ja="${idx}">🔊 JA</button>
+          <button class="btn btn-sm" data-p-big="${idx}">🖥️ 大字</button>
+          <button class="btn btn-sm" data-p-cp="${idx}">📋 複製</button>
+        </div>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-p-en]').forEach(b => b.onclick = () => speakText(list[b.dataset.pEn].en, 'english'));
+    box.querySelectorAll('[data-p-ja]').forEach(b => b.onclick = () => speakText(list[b.dataset.pJa].ja, 'japanese'));
+    box.querySelectorAll('[data-p-big]').forEach(b => b.onclick = () => {
+      const p = list[b.dataset.pBig];
+      const [txt, rom] = phraseTextFor(p, state.dstLang);
+      openBigModal(txt, state.dstLang, p.yue, rom);
+    });
+    box.querySelectorAll('[data-p-cp]').forEach(b => b.onclick = () => {
+      const p = list[b.dataset.pCp];
+      const [txt] = phraseTextFor(p, state.dstLang);
+      navigator.clipboard?.writeText(txt);
+      toast('已複製句子');
+    });
+  }
+
+  function renderCacheTypeChips() {
+    const types = [['all','全部'],['pinned','⭐ 收藏'],['text','文字'],['conv','對話'],['image','圖片'],['audio','音訊']];
+    const box = $('cacheTypeChips');
+    box.innerHTML = types.map(([id, lbl]) =>
+      `<button class="chip ${state.cacheType === id ? 'active' : ''}" data-ct="${id}">${lbl}</button>`
+    ).join('');
+    box.querySelectorAll('[data-ct]').forEach(b => {
+      b.onclick = () => { state.cacheType = b.dataset.ct; renderCacheTypeChips(); renderCacheList(); };
+    });
+  }
+
+  function renderCacheList() {
+    const q = $('cacheSearch').value;
+    const lf = $('cacheLangFilter').value;
+    const list = searchCache(q, state.cacheType, lf);
+    const pinnedCnt = state.cache.filter(x => x.pinned).length;
+    $('cacheMeta').textContent = `${list.length} / ${state.cache.length} 條（收藏 ${pinnedCnt}）`;
+
+    const box = $('cacheList');
+    if (!list.length) {
+      box.innerHTML = `<div class="muted" style="text-align:center;padding:30px;">${state.cache.length ? '冇符合條件嘅紀錄' : '未有本機快取紀錄'}</div>`;
+      return;
+    }
+    box.innerHTML = list.map(it => {
+      const p = parseTranslation(it.dst);
+      const sLbl = (LANGS[it.srcLang] || LANGS.auto).short;
+      const dLbl = (LANGS[it.dstLang] || LANGS.english).short;
+      return `<div class="card" style="padding:11px;margin-bottom:8px;">
+        <div class="row-between">
+          <span class="muted" style="font-size:11px;">${escHtml(it.time)} · ${sLbl} → ${dLbl}</span>
+          ${it.hits > 1 ? `<span class="muted" style="font-size:11px;">×${it.hits}</span>` : ''}
+        </div>
+        <div class="muted" style="margin-top:3px;">${escHtml(it.src)}</div>
+        <div style="font-size:15px;font-weight:600;margin-top:3px;">${escHtml(p.trans)}</div>
+        <div class="chips" style="margin-top:8px;">
+          <button class="btn btn-sm" data-c-pin="${escHtml(it.id)}">${it.pinned ? '⭐' : '☆'}</button>
+          <button class="btn btn-sm" data-c-load="${escHtml(it.id)}">重載</button>
+          <button class="btn btn-sm" data-c-big="${escHtml(it.id)}">🖥️</button>
+          <button class="btn btn-sm" data-c-cp="${escHtml(it.id)}">📋</button>
+          <button class="btn btn-sm btn-danger" data-c-del="${escHtml(it.id)}">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    box.querySelectorAll('[data-c-pin]').forEach(b => b.onclick = () => {
+      const it = state.cache.find(x => x.id === b.dataset.cPin);
+      if (it) { it.pinned = !it.pinned; saveCache(); }
+    });
+    box.querySelectorAll('[data-c-load]').forEach(b => b.onclick = () => {
+      const it = state.cache.find(x => x.id === b.dataset.cLoad);
+      if (it) loadCacheItemToTranslate(it);
+    });
+    box.querySelectorAll('[data-c-big]').forEach(b => b.onclick = () => {
+      const it = state.cache.find(x => x.id === b.dataset.cBig);
+      if (it) { const p = parseTranslation(it.dst); openBigModal(p.trans, it.dstLang, it.src, p.note); }
+    });
+    box.querySelectorAll('[data-c-cp]').forEach(b => b.onclick = () => {
+      const it = state.cache.find(x => x.id === b.dataset.cCp);
+      if (it) { navigator.clipboard?.writeText(parseTranslation(it.dst).trans); toast('已複製譯文'); }
+    });
+    box.querySelectorAll('[data-c-del]').forEach(b => b.onclick = () => {
+      state.cache = state.cache.filter(x => x.id !== b.dataset.cDel);
+      saveCache();
+    });
+  }
+
+  function renderRecent() {
+    $('recentCount').textContent = `${state.cache.length} 條 ${$('recentList').classList.contains('hidden') ? '▾' : '▴'}`;
+    const box = $('recentList');
+    const items = state.cache.slice(0, 4);
+    if (!items.length) {
+      box.innerHTML = '<div class="muted" style="padding:6px 0;">未有紀錄</div>';
+      return;
+    }
+    box.innerHTML = items.map(it => `
+      <div style="padding:7px 0;border-top:1px solid var(--border);cursor:pointer;" data-rec-id="${escHtml(it.id)}">
+        <div class="row-between">
+          <strong style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(it.src)}</strong>
+          <span class="muted" style="font-size:11px;">${escHtml(it.time)}</span>
+        </div>
+        <div class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(parseTranslation(it.dst).trans)}</div>
+      </div>
+    `).join('') + `<div style="text-align:center;margin-top:6px;"><button id="btnMoreCache" class="btn btn-sm">查看全部快取 →</button></div>`;
+    box.querySelectorAll('[data-rec-id]').forEach(el => {
+      el.onclick = () => {
+        const it = state.cache.find(x => x.id === el.dataset.recId);
+        if (it) loadCacheItemToTranslate(it);
+      };
+    });
+    $('btnMoreCache').onclick = () => switchTab('cache');
+  }
+
+  // ===== 11. MODALS & NAVIGATION =====
+  function openBigModal(main, langCode, src = '', rom = '') {
+    state.bigText = main;
+    state.bigLang = langCode;
+    const len = main.length;
+    const fs = len <= 12 ? 38 : len <= 35 ? 28 : len <= 90 ? 22 : 18;
+    $('bigMain').textContent = main;
+    $('bigMain').style.fontSize = `${fs}px`;
+    $('bigRom').textContent = rom;
+    $('bigRom').classList.toggle('hidden', !rom);
+    $('bigSrc').textContent = src;
+    $('bigSrc').classList.toggle('hidden', !src);
+    $('bigBody').classList.remove('flipped');
+    $('bigModal').classList.add('show');
+  }
+
+  function updateSettingsModeFields() {
+    const mode = $('setEndpointMode').value;
+    $('proxyFields').classList.toggle('hidden', mode !== 'proxy');
+    $('directFields').classList.toggle('hidden', mode === 'proxy');
+    $('projectFields').classList.toggle('hidden', mode !== 'project');
+  }
+
+  function openSettings() {
+    const s = state.settings;
+    $('setEndpointMode').value = s.endpointMode;
+    $('setProxyUrl').value = s.proxyUrl;
+    $('setProxyPin').value = s.proxyPin;
+    $('setApiKey').value = s.apiKey;
+    $('setProjectId').value = s.projectId;
+    $('setLocationId').value = s.locationId;
+    $('setModelId').value = s.modelId;
+    $('proxyTestMsg').textContent = '';
+    updateSettingsModeFields();
+    updateModelPresetChips();
+    $('settingsModal').classList.add('show');
+  }
+
+  function updateModelPresetChips() {
+    const cur = $('setModelId').value.trim();
+    $('modelPresets').querySelectorAll('[data-model]').forEach(b => {
+      b.classList.toggle('active', b.dataset.model === cur);
+    });
+  }
+
+  function updateSettingsBtn() {
+    const ok = isConfigured();
+    const btn = $('btnOpenSettings');
+    btn.classList.toggle('warn', !ok);
+    btn.textContent = ok ? '⚙️ 設定' : (state.settings.endpointMode === 'proxy' ? '⚙️ 未填 PIN' : '⚙️ 未填金鑰');
+  }
+
+  function updateNetUI() {
+    const off = isOffline();
+    const pill = $('netPill');
+    pill.className = `pill ${off ? 'offline' : 'online'}`;
+    pill.textContent = off ? '● 離線' : '● 在線';
+    $('offlineBanner').classList.toggle('show', off);
+  }
+
+  function updateBadges() {
+    $('badgePhrase').textContent = OFFLINE_PHRASES.length;
+    const bc = $('badgeCache');
+    bc.textContent = state.cache.length;
+    bc.classList.toggle('hidden', state.cache.length === 0);
+  }
+
+  function updateOptsSummary() {
+    const parts = [TONES[state.tone].label];
+    if (state.includePron) parts.push('附讀音');
+    if (state.settings.cacheFirst) parts.push('快取優先');
+    $('optsSummary').textContent = `${parts.join(' · ')} ${$('optsPanel').classList.contains('hidden') ? '▾' : '▴'}`;
+    $('chipPron').classList.toggle('active', state.includePron);
+    $('chipCacheFirst').classList.toggle('active', state.settings.cacheFirst);
+    $('chipAutoClear').classList.toggle('active', state.settings.autoClearMedia);
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  }
+
+  // ===== 12. INIT & EVENTS =====
+  function fillSelect(el, keys, val) {
+    el.innerHTML = keys.map(k => `<option value="${k}">${LANGS[k].label}</option>`).join('');
+    el.value = val;
+  }
+
+  function init() {
+    fillSelect($('srcLang'), Object.keys(LANGS), state.srcLang);
+    fillSelect($('dstLang'), TARGET_KEYS, state.dstLang);
+    fillSelect($('convLangA'), TARGET_KEYS, state.langA);
+    fillSelect($('convLangB'), TARGET_KEYS, state.langB);
+
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => switchTab(b.dataset.goto));
+
+    // Network
+    window.addEventListener('online', () => { state.softOffline = false; updateNetUI(); });
+    window.addEventListener('offline', () => updateNetUI());
+    $('netPill').onclick = () => { state.softOffline = false; updateNetUI(); toast(isOffline() ? '目前離線' : '網絡正常'); };
+
+    // Translate tab events
+    $('srcLang').onchange = (e) => { state.srcLang = e.target.value; };
+    $('dstLang').onchange = (e) => { state.dstLang = e.target.value; renderOutput(); renderPhraseList(); };
+    $('btnSwap').onclick = () => {
+      const oldSrc = state.srcLang, oldDst = state.dstLang;
+      if (oldSrc === 'auto') {
+        state.srcLang = oldDst;
+        state.dstLang = oldDst === 'cantonese' ? 'english' : 'cantonese';
+      } else {
+        state.srcLang = oldDst; state.dstLang = oldSrc;
+      }
+      $('srcLang').value = state.srcLang; $('dstLang').value = state.dstLang;
+      if (state.output.trans) {
+        $('inputText').value = state.output.trans;
+        state.output = { raw:'', orig:'', trans:'', note:'' };
+      }
+      renderOutput(); renderPhraseList();
+    };
+
+    $('btnCam').onclick = () => $('fileCam').click();
+    $('btnGallery').onclick = () => $('fileGallery').click();
+    $('btnAudioFile').onclick = () => $('fileAudio').click();
+    $('fileCam').onchange = (e) => handleImageFile(e.target.files[0]);
+    $('fileGallery').onchange = (e) => handleImageFile(e.target.files[0]);
+    $('fileAudio').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 15 * 1024 * 1024) { toast('音訊太大（上限 15 MB）'); return; }
+      const r = new FileReader();
+      r.onload = () => {
+        clearMedia(); resetForNewMedia('音訊');
+        state.audioBase64 = String(r.result || '').split(',')[1];
+        state.audioMime = inferAudioMime(f.name, f.type);
+        state.audioName = f.name; state.audioSize = f.size;
+        $('audioMeta').textContent = `🎧 ${f.name}（${fmtSize(f.size)}）`;
+        $('audioPreviewBox').classList.remove('hidden');
+      };
+      r.readAsDataURL(f);
+    };
+    $('btnClearImg').onclick = clearMedia;
+    $('btnClearAudio').onclick = clearMedia;
+
+    $('btnRec').onclick = () => {
+      if (state.recTarget === 'translate') { stopRecording(); return; }
+      startRecording(
+        'translate', 120,
+        (sec) => { $('btnRec').textContent = `⏹ ${fmtDur(sec)}`; $('btnRec').classList.add('rec'); },
+        (b64, mime, size, dur) => {
+          $('btnRec').textContent = '🎙️ 錄音'; $('btnRec').classList.remove('rec');
+          if (!b64) return;
+          clearMedia(); resetForNewMedia('錄音');
+          state.audioBase64 = b64; state.audioMime = mime;
+          state.audioName = `原生錄音 (${fmtDur(dur)})`; state.audioSize = size;
+          $('audioMeta').textContent = `🎙️ ${state.audioName}（${fmtSize(size)}）`;
+          $('audioPreviewBox').classList.remove('hidden');
+        },
+        (err) => { $('btnRec').textContent = '🎙️ 錄音'; $('btnRec').classList.remove('rec'); showStatus(err, 'warn'); }
+      );
+    };
+
+    $('toggleOpts').onclick = () => { $('optsPanel').classList.toggle('hidden'); updateOptsSummary(); };
+    $('toneSelect').onchange = (e) => { state.tone = e.target.value; updateOptsSummary(); };
+    $('chipPron').onclick = () => { state.includePron = !state.includePron; updateOptsSummary(); };
+    $('chipCacheFirst').onclick = () => { state.settings.cacheFirst = !state.settings.cacheFirst; saveSettings(); updateOptsSummary(); };
+    $('chipAutoClear').onclick = () => { state.settings.autoClearMedia = !state.settings.autoClearMedia; saveSettings(); updateOptsSummary(); };
+
+    $('btnTranslate').onclick = () => doTranslate(false);
+    $('btnGoogleTrans').onclick = () => {
+      let txt = $('inputText').value.trim() || state.output.orig || '';
+      if (txt.length > 4000) { navigator.clipboard?.writeText(txt); txt = txt.slice(0, 4000); toast('原文較長，已複製全文並帶入首 4,000 字'); }
+      const u = new URL('https://translate.google.com/');
+      u.searchParams.set('sl', LANGS[state.srcLang].gt);
+      u.searchParams.set('tl', LANGS[state.dstLang].gt);
+      u.searchParams.set('op', 'translate');
+      if (txt) u.searchParams.set('text', txt);
+      window.open(u.toString(), '_blank', 'noopener');
+    };
+
+    $('btnSpeak').onclick = () => speakText(state.output.trans, state.dstLang);
+    $('btnBig').onclick = () => openBigModal(state.output.trans, state.dstLang, state.output.orig || $('inputText').value.trim(), state.output.note);
+    $('btnCopy').onclick = () => { navigator.clipboard?.writeText(state.output.trans); toast('已複製譯文'); };
+    $('btnClearAll').onclick = () => {
+      $('inputText').value = ''; clearMedia();
+      state.output = { raw:'', orig:'', trans:'', note:'' };
+      $('metaSummary').textContent = '—'; showStatus(''); $('fallbackBox').classList.add('hidden');
+      renderOutput();
+    };
+    $('toggleRecent').onclick = () => { $('recentList').classList.toggle('hidden'); renderRecent(); };
+
+    // Converse tab events
+    $('convLangA').onchange = (e) => { state.langA = e.target.value; renderConvPanels(); };
+    $('convLangB').onchange = (e) => { state.langB = e.target.value; renderConvPanels(); };
+    $('btnFlipB').onclick = () => { state.flippedB = !state.flippedB; renderConvPanels(); };
+    $('btnConvSwap').onclick = () => {
+      const t = state.langA; state.langA = state.langB; state.langB = t;
+      $('convLangA').value = state.langA; $('convLangB').value = state.langB;
+      renderConvPanels();
+    };
+    $('btnConvMute').onclick = () => { window.speechSynthesis?.cancel(); toast('已靜音'); };
+    $('btnConvOpts').onclick = () => $('convOptsBox').classList.toggle('hidden');
+    $('btnConvLog').onclick = () => $('convLogBox').classList.toggle('hidden');
+    $('modeGeminiAudio').onclick = () => {
+      state.useGeminiAudio = true;
+      $('modeGeminiAudio').classList.add('active'); $('modeWebSpeech').classList.remove('active');
+    };
+    $('modeWebSpeech').onclick = () => {
+      state.useGeminiAudio = false;
+      $('modeWebSpeech').classList.add('active'); $('modeGeminiAudio').classList.remove('active');
+    };
+    $('chipAutoSpeak').onclick = () => { state.autoSpeak = !state.autoSpeak; $('chipAutoSpeak').classList.toggle('active', state.autoSpeak); };
+    $('chipConvPron').onclick = () => { state.convPron = !state.convPron; $('chipConvPron').classList.toggle('active', state.convPron); renderConvPanels(); };
+
+    $('btnMicA').onclick = () => handleConvMic('A');
+    $('btnMicB').onclick = () => handleConvMic('B');
+    $('btnSendA').onclick = () => processConvTurn('A', { text: $('convInputA').value });
+    $('btnSendB').onclick = () => processConvTurn('B', { text: $('convInputB').value });
+    $('convInputA').onkeydown = (e) => { if (e.key === 'Enter') processConvTurn('A', { text: $('convInputA').value }); };
+    $('convInputB').onkeydown = (e) => { if (e.key === 'Enter') processConvTurn('B', { text: $('convInputB').value }); };
+    $('btnAudioA').onclick = () => { state.pendingConvAudioSide = 'A'; $('fileConvAudio').click(); };
+    $('btnAudioB').onclick = () => { state.pendingConvAudioSide = 'B'; $('fileConvAudio').click(); };
+    $('fileConvAudio').onchange = (e) => {
+      const f = e.target.files[0]; const side = state.pendingConvAudioSide;
+      e.target.value = ''; if (!f || !side) return;
+      if (f.size > 15 * 1024 * 1024) { toast('音訊太大（上限 15 MB）'); return; }
+      const r = new FileReader();
+      r.onload = () => processConvTurn(side, { audioBase64: String(r.result||'').split(',')[1], audioMime: inferAudioMime(f.name, f.type) });
+      r.readAsDataURL(f);
+    };
+    $('btnSpeakA').onclick = () => speakText(state.convA.dst, state.langA);
+    $('btnSpeakB').onclick = () => speakText(state.convB.dst, state.langB);
+    $('btnBigA').onclick = () => openBigModal(state.convA.dst, state.langA, state.convA.orig, state.convA.pron);
+    $('btnBigB').onclick = () => openBigModal(state.convB.dst, state.langB, state.convB.orig, state.convB.pron);
+    $('btnCopyConv').onclick = () => {
+      if (!state.convTurns.length) return;
+      const txt = state.convTurns.map(t => `[${t.time}] ${LANGS[t.srcLang].short}→${LANGS[t.dstLang].short}\n原文：${t.orig}\n譯文：${t.dst}`).join('\n\n');
+      navigator.clipboard?.writeText(txt); toast('已複製對話紀錄');
+    };
+    $('btnClearConv').onclick = () => {
+      state.convTurns = []; state.convTotalHkd = 0;
+      state.convA = { dst:'', orig:'', pron:'' }; state.convB = { dst:'', orig:'', pron:'' };
+      $('convStatus').textContent = '待命中';
+      renderConvPanels(); renderConvLog();
+    };
+
+    // Phrasebook & Cache events
+    $('phraseSearch').oninput = renderPhraseList;
+    $('cacheSearch').oninput = renderCacheList;
+    $('cacheLangFilter').onchange = renderCacheList;
+    $('btnExportCache').onclick = () => {
+      const payload = JSON.stringify({ version:'2.0', exportedAt: new Date().toISOString(), items: state.cache }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `translator-cache-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      toast('已匯出快取備份');
+    };
+    $('btnImportCache').onclick = () => $('fileImportCache').click();
+    $('fileImportCache').onchange = (e) => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          const arr = Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : null);
+          if (!arr) throw new Error('格式不正確');
+          const sigs = new Set(state.cache.map(x => `${norm(x.restoreText||x.src)}|${x.dstLang}|${norm(x.dst)}`));
+          let added = 0;
+          for (const it of arr) {
+            if (!it || typeof it.dst !== 'string') continue;
+            const sig = `${norm(it.restoreText||it.src)}|${it.dstLang}|${norm(it.dst)}`;
+            if (sigs.has(sig)) continue;
+            sigs.add(sig); state.cache.push(it); added++;
+          }
+          saveCache(); toast(`匯入完成（+${added} 條）`);
+        } catch (err) { toast(`匯入失敗：${err.message}`); }
+      };
+      r.readAsText(f);
+    };
+    $('btnClearUnpinned').onclick = () => {
+      state.cache = state.cache.filter(x => x.pinned);
+      saveCache(); toast(`已清未收藏（保留 ${state.cache.length} 條）`);
+    };
+
+    // Settings modal
+    $('btnOpenSettings').onclick = openSettings;
+    $('btnCloseSettings').onclick = () => $('settingsModal').classList.remove('show');
+    $('settingsModal').onclick = (e) => { if (e.target === $('settingsModal')) $('settingsModal').classList.remove('show'); };
+    $('setEndpointMode').onchange = updateSettingsModeFields;
+    $('setModelId').oninput = updateModelPresetChips;
+    $('modelPresets').querySelectorAll('[data-model]').forEach(b => {
+      b.onclick = () => { $('setModelId').value = b.dataset.model; updateModelPresetChips(); };
+    });
+    $('btnTestProxy').onclick = async () => {
+      const url = $('setProxyUrl').value.trim().replace(/\/+$/, '');
+      if (!url) { $('proxyTestMsg').textContent = '請先填代理網址'; return; }
+      $('proxyTestMsg').textContent = '測試中…';
+      try {
+        const res = await fetch(`${url}/health`);
+        const data = await res.json();
+        $('proxyTestMsg').textContent = (data.ok && data.configured) ? '✅ 代理正常 (configured: true)' : '⚠️ 連線成功但機密未設好';
+      } catch {
+        $('proxyTestMsg').textContent = '❌ 無法連線至代理';
+      }
+    };
+    $('btnSaveSettings').onclick = () => {
+      state.settings.endpointMode = $('setEndpointMode').value;
+      state.settings.proxyUrl = $('setProxyUrl').value.trim();
+      state.settings.proxyPin = $('setProxyPin').value.trim();
+      state.settings.apiKey = $('setApiKey').value.trim();
+      state.settings.projectId = $('setProjectId').value.trim() || DEFAULT_PROJECT;
+      state.settings.locationId = $('setLocationId').value.trim() || DEFAULT_LOCATION;
+      state.settings.modelId = $('setModelId').value.trim() || DEFAULT_MODEL;
+      saveSettings();
+      $('settingsModal').classList.remove('show');
+      toast('設定已儲存');
+    };
+
+    // Big modal
+    $('btnBigSpeak').onclick = () => speakText(state.bigText, state.bigLang);
+    $('btnBigFlip').onclick = () => $('bigBody').classList.toggle('flipped');
+    $('btnBigClose').onclick = () => { window.speechSynthesis?.cancel(); $('bigModal').classList.remove('show'); };
+
+    // Initial render
+    updateNetUI();
+    updateSettingsBtn();
+    updateBadges();
+    updateOptsSummary();
+    renderOutput();
+    renderRecent();
+    renderConvPanels();
+    renderConvLog();
+    renderPhraseCats();
+    renderPhraseList();
+    renderCacheTypeChips();
+    renderCacheList();
+
+    // Register Service Worker for offline PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    if (!isConfigured()) {
+      setTimeout(openSettings, 350);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
