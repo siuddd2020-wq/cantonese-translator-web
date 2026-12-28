@@ -177,15 +177,26 @@
       border-color: var(--primary) !important;
     }
 
-    /* Media bar */
-    .media-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    /* Media & Voice bar */
+    .voice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+    .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
     .media-btn {
       display: flex; align-items: center; justify-content: center; gap: 4px;
-      padding: 9px 4px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      padding: 9px 6px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       cursor: pointer; white-space: nowrap; overflow: hidden;
     }
+    .media-btn.caption-btn {
+      background: var(--primary-soft); color: var(--primary-text); border-color: rgba(37, 99, 235, 0.35);
+    }
     .media-btn.rec { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .caption-bar {
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .caption-bar.listening {
+      background: var(--primary-soft); border-color: var(--primary);
+    }
 
     .media-preview {
       margin-top: 9px; padding: 9px 10px; border-radius: 10px;
@@ -405,15 +416,35 @@
         </div>
 
         <div style="margin-top:9px;">
-          <textarea id="inputText" placeholder="輸入文字，或用下方影相／錄音…"></textarea>
+          <textarea id="inputText" placeholder="輸入文字，或用下方系統字幕／錄音／影相…"></textarea>
         </div>
 
-        <!-- 4-button multimodal bar -->
+        <!-- Voice input row: System Live Captions (verify before send) + Gemini Audio -->
+        <div class="voice-grid">
+          <button id="btnLiveCaption" type="button" class="media-btn caption-btn">💬 系統字幕</button>
+          <button id="btnRec" type="button" class="media-btn">🎙️ Gemini 錄音</button>
+        </div>
+
+        <!-- Live Caption status & quick recognition language bar -->
+        <div id="captionBar" class="caption-bar hidden">
+          <div class="row-between" style="gap:6px;">
+            <span id="captionStatus" class="muted" style="font-weight:600;">系統即時字幕：確認文字無誤再按「立即翻譯」</span>
+            <button id="btnClearCaptionTxt" type="button" class="btn btn-sm">清空文字</button>
+          </div>
+          <div class="chips" id="captionLangChips" style="margin-top:6px;">
+            <button type="button" class="chip" data-clang="cantonese">廣東話</button>
+            <button type="button" class="chip" data-clang="japanese">日文</button>
+            <button type="button" class="chip" data-clang="english">英文</button>
+            <button type="button" class="chip" data-clang="mandarin_tw">國語</button>
+            <button type="button" class="chip" data-clang="mandarin_cn">普通話</button>
+          </div>
+        </div>
+
+        <!-- 3-button media bar -->
         <div class="media-grid">
-          <button id="btnCam" class="media-btn">📷 影相</button>
-          <button id="btnGallery" class="media-btn">🖼️ 相簿</button>
-          <button id="btnRec" class="media-btn">🎙️ 錄音</button>
-          <button id="btnAudioFile" class="media-btn">🎧 音檔</button>
+          <button id="btnCam" type="button" class="media-btn">📷 影相</button>
+          <button id="btnGallery" type="button" class="media-btn">🖼️ 相簿</button>
+          <button id="btnAudioFile" type="button" class="media-btn">🎧 音檔</button>
         </div>
         <input id="fileCam" type="file" accept="image/*" capture="environment" class="hidden" />
         <input id="fileGallery" type="file" accept="image/*" class="hidden" />
@@ -436,8 +467,9 @@
         <div id="audioPreviewBox" class="media-preview hidden">
           <div class="row-between">
             <span id="audioMeta" class="muted"></span>
-            <button id="btnClearAudio" class="btn btn-sm btn-danger">移除</button>
+            <button id="btnClearAudio" type="button" class="btn btn-sm btn-danger">移除</button>
           </div>
+          <audio id="audioPlayback" controls class="hidden" style="width:100%;margin-top:7px;height:36px;"></audio>
         </div>
 
         <!-- Collapsible options -->
@@ -677,10 +709,13 @@
       </div>
       <div class="field">
         <label>存取密碼 PIN（對應 Cloudflare APP_PIN）</label>
-        <input id="setProxyPin" type="password" placeholder="輸入你設定嘅 PIN 碼" />
+        <div class="row">
+          <input id="setProxyPin" type="password" class="grow" placeholder="輸入你設定嘅 PIN 碼" />
+          <button id="btnTogglePinVis" type="button" class="btn btn-sm">顯示</button>
+        </div>
       </div>
-      <div class="row" style="margin-bottom:12px;">
-        <button id="btnTestProxy" type="button" class="btn btn-sm">🔍 測試代理 (/health)</button>
+      <div class="row" style="margin-bottom:12px;flex-wrap:wrap;">
+        <button id="btnTestProxy" type="button" class="btn btn-sm">🔍 測試代理與 PIN (/verify)</button>
         <span id="proxyTestMsg" class="muted"></span>
       </div>
     </div>
@@ -731,9 +766,12 @@
 
     <button id="btnSaveSettings" class="btn btn-primary" style="margin-top:6px;">儲存設定</button>
 
-    <div class="row-between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-      <span class="muted">Web / PWA 版本：v2.1</span>
-      <button type="button" id="btnCheckUpdate" class="btn btn-sm">🔄 檢查更新</button>
+    <div class="row-between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);gap:6px;flex-wrap:wrap;">
+      <span class="muted">Web / PWA 版本：v2.2</span>
+      <div class="row" style="gap:6px;">
+        <button type="button" id="btnCheckUpdate" class="btn btn-sm">🔄 檢查更新</button>
+        <button type="button" id="btnForceClearCache" class="btn btn-sm">🧹 清快取更新</button>
+      </div>
     </div>
   </div>
 </div>
@@ -800,7 +838,7 @@
   'use strict';
 
   // ===== 1. DATA & CONSTANTS =====
-  const APP_VERSION = '2.1';
+  const APP_VERSION = '2.2';
   const DEFAULT_PROXY_URL = 'https://cantonese-translator-proxy.sakurasiu.workers.dev';
   const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
   const DEFAULT_MEDIA_MODEL = 'gemini-3.8-flash';
@@ -899,13 +937,14 @@
         convPron: p.convPron !== false,
         useConvContext: p.useConvContext !== false,
         wakeLockEnabled: p.wakeLockEnabled !== false,
-        slowSpeed: p.slowSpeed === true
+        slowSpeed: p.slowSpeed === true,
+        captionLang: (LANGS[p.captionLang] && p.captionLang !== 'auto') ? p.captionLang : 'cantonese'
       };
     } catch {
       return {
         srcLang: 'auto', dstLang: 'english', langA: 'cantonese', langB: 'japanese',
         useGeminiAudio: defaultUseGemini, autoSpeak: true, convPron: true,
-        useConvContext: true, wakeLockEnabled: true, slowSpeed: false
+        useConvContext: true, wakeLockEnabled: true, slowSpeed: false, captionLang: 'cantonese'
       };
     }
   }
@@ -920,7 +959,8 @@
       convPron: state.convPron,
       useConvContext: state.useConvContext,
       wakeLockEnabled: state.wakeLockEnabled,
-      slowSpeed: state.slowSpeed
+      slowSpeed: state.slowSpeed,
+      captionLang: state.captionLang
     }));
   }
 
@@ -1006,6 +1046,11 @@
     audioMime: '',
     audioName: '',
     audioSize: 0,
+    audioObjectUrl: null,
+    captionLang: initPrefs.captionLang,
+    translateSpeechRec: null,
+    translateSpeechActive: false,
+    translateSpeechBase: '',
     output: { raw:'', orig:'', trans:'', note:'' },
     // Recorder
     mediaRec: null,
@@ -1396,7 +1441,7 @@
         const reader = new FileReader();
         reader.onload = () => {
           const b64 = String(reader.result || '').split(',')[1] || '';
-          onDone(b64, actualMime, blob.size, dur);
+          onDone(b64, actualMime, blob.size, dur, blob);
         };
         reader.readAsDataURL(blob);
       };
@@ -1461,9 +1506,27 @@
     });
   }
 
+  function setAudioPlayback(blobOrUrl) {
+    const el = $('audioPlayback');
+    if (state.audioObjectUrl) {
+      URL.revokeObjectURL(state.audioObjectUrl);
+      state.audioObjectUrl = null;
+    }
+    if (!blobOrUrl) {
+      el.pause();
+      el.removeAttribute('src');
+      el.classList.add('hidden');
+      return;
+    }
+    state.audioObjectUrl = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+    el.src = state.audioObjectUrl;
+    el.classList.remove('hidden');
+  }
+
   function clearMedia() {
     state.imgBase64 = null; state.imgName = ''; state.imgSize = 0; state.photoScene = 'general';
     state.audioBase64 = null; state.audioMime = ''; state.audioName = ''; state.audioSize = 0;
+    setAudioPlayback(null);
     $('imgPreviewBox').classList.add('hidden');
     $('audioPreviewBox').classList.add('hidden');
     $('fileCam').value = ''; $('fileGallery').value = ''; $('fileAudio').value = '';
@@ -1550,8 +1613,145 @@
     });
   }
 
+  // ===== 9B. TRANSLATE TAB LIVE CAPTIONS (SYSTEM SPEECH) =====
+  function effectiveCaptionLang() {
+    return (state.srcLang !== 'auto' && LANGS[state.srcLang]) ? state.srcLang : state.captionLang;
+  }
+
+  function renderCaptionLangChips() {
+    const active = effectiveCaptionLang();
+    $('captionLangChips').querySelectorAll('[data-clang]').forEach(b => {
+      b.classList.toggle('active', b.dataset.clang === active);
+    });
+  }
+
+  function setTranslateSpeechUI(active, statusText) {
+    state.translateSpeechActive = active;
+    const btn = $('btnLiveCaption');
+    btn.textContent = active ? '⏹ 停止字幕' : '💬 系統字幕';
+    btn.classList.toggle('rec', active);
+    $('captionBar').classList.toggle('listening', active);
+    if (statusText !== undefined) $('captionStatus').textContent = statusText;
+  }
+
+  function stopTranslateSpeech(silent = false) {
+    const hasNative = Boolean(window.AndroidSpeechBridge && window.AndroidSpeechBridge.stopListening);
+    if (state.translateSpeechActive && hasNative) {
+      try { window.AndroidSpeechBridge.stopListening(); } catch {}
+    }
+    if (state.translateSpeechRec) {
+      const sr = state.translateSpeechRec;
+      state.translateSpeechRec = null;
+      try { sr.stop(); } catch {}
+    }
+    if (state.translateSpeechActive) {
+      setTranslateSpeechUI(false, silent ? '' : '已停止字幕：可先修改錯字，確認無誤再按「立即翻譯」。');
+    }
+  }
+
+  // Optional native Android WebView bridge hooks (works seamlessly if packaged as APK)
+  window.onAndroidSpeechResult = (text, isFinal) => {
+    if (!state.translateSpeechActive) return;
+    const base = state.translateSpeechBase;
+    const merged = (base ? base + ' ' : '') + String(text || '').trim();
+    $('inputText').value = merged;
+    if (isFinal) {
+      state.translateSpeechBase = merged;
+      setTranslateSpeechUI(false, '辨識完成：確認文字無誤即可按「立即翻譯」（純文字極速）。');
+    }
+  };
+  window.onAndroidSpeechState = (st, msg) => {
+    if (st === 'listening') {
+      const l = LANGS[effectiveCaptionLang()];
+      setTranslateSpeechUI(true, `🎙️ Android 系統字幕聆聽中（${l.short}）… 講完撳「停止字幕」`);
+    } else if (st === 'error') {
+      setTranslateSpeechUI(false, `系統字幕錯誤：${msg || '請重試或改用 Gemini 錄音'}`);
+    } else if (st === 'ended' && state.translateSpeechActive) {
+      setTranslateSpeechUI(false, '已停止字幕：可修改錯字後按「立即翻譯」。');
+    }
+  };
+
+  function toggleTranslateLiveCaption() {
+    unlockTts();
+    if (state.translateSpeechActive) {
+      stopTranslateSpeech(false);
+      return;
+    }
+    if (state.recTarget === 'translate') {
+      stopRecording();
+    }
+    $('captionBar').classList.remove('hidden');
+    renderCaptionLangChips();
+
+    const langObj = LANGS[effectiveCaptionLang()];
+    state.translateSpeechBase = $('inputText').value.trim();
+
+    // 1. Native Android bridge if running inside WebView APK
+    if (window.AndroidSpeechBridge && window.AndroidSpeechBridge.isAvailable && window.AndroidSpeechBridge.isAvailable()) {
+      setTranslateSpeechUI(true, `啟動系統語音中（${langObj.short}）…`);
+      window.AndroidSpeechBridge.startListening(langObj.locale);
+      return;
+    }
+
+    // 2. Browser Web Speech API (Chrome Android / Desktop / Safari)
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setTranslateSpeechUI(false, '此瀏覽器不支援系統即時字幕，請點文字框用鍵盤麥克風，或改用「🎙️ Gemini 錄音」。');
+      showStatus('此瀏覽器不支援系統即時字幕，可點文字框用手機鍵盤麥克風，或改用「🎙️ Gemini 錄音」。', 'warn');
+      return;
+    }
+
+    const sr = new SR();
+    sr.lang = langObj.locale;
+    sr.interimResults = true;
+    sr.continuous = true;
+    state.translateSpeechRec = sr;
+
+    sr.onstart = () => {
+      setTranslateSpeechUI(true, `🎙️ 系統字幕聆聽中（${langObj.short}）… 即時出字，唔會自動扣 API`);
+    };
+    sr.onresult = (e) => {
+      // Iterate from 0 across session results to avoid duplicate segments on Android Chrome
+      let sessionFinal = '';
+      let sessionInterim = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const seg = e.results[i][0] ? e.results[i][0].transcript : '';
+        if (e.results[i].isFinal) sessionFinal += seg;
+        else sessionInterim += seg;
+      }
+      const spoken = (sessionFinal + sessionInterim).trim();
+      const base = state.translateSpeechBase;
+      $('inputText').value = base && spoken ? `${base} ${spoken}` : (spoken || base);
+    };
+    sr.onerror = (e) => {
+      const errMap = {
+        'not-allowed': '未獲麥克風權限，請喺瀏覽器設定允許麥克風',
+        'no-speech': '未偵測到說話聲音，請再試一次',
+        'audio-capture': '無法存取麥克風',
+        'network': '系統語音服務網絡錯誤，可改用 Gemini 錄音'
+      };
+      const msg = errMap[e.error] || `語音辨識錯誤（${e.error}）`;
+      state.translateSpeechRec = null;
+      setTranslateSpeechUI(false, `${msg}；確認文字後可按「立即翻譯」。`);
+    };
+    sr.onend = () => {
+      state.translateSpeechRec = null;
+      if (state.translateSpeechActive) {
+        setTranslateSpeechUI(false, '已停止字幕：可先檢查或手改錯字，再按「立即翻譯」（純文字極速）。');
+      }
+    };
+
+    try {
+      sr.start();
+    } catch (err) {
+      state.translateSpeechRec = null;
+      setTranslateSpeechUI(false, `無法啟動系統字幕：${err.message || err}`);
+    }
+  }
+
   async function doTranslate(bypassCache = false) {
     unlockTts();
+    if (state.translateSpeechActive) stopTranslateSpeech(true);
     if (state.recTarget === 'translate') { toast('請先停止錄音'); return; }
     const text = $('inputText').value.trim();
     const hasImg = Boolean(state.imgBase64);
@@ -1897,6 +2097,7 @@
 
   function handleConvMic(side) {
     unlockTts();
+    if (state.translateSpeechActive) stopTranslateSpeech(true);
     if (state.convBusy) return;
     showConvNotice('');
     if (state.recTarget === 'A' || state.recTarget === 'B') { stopRecording(); return; }
@@ -2273,6 +2474,7 @@
   }
 
   function switchTab(tab) {
+    if (tab !== 'translate' && state.translateSpeechActive) stopTranslateSpeech(true);
     state.activeTab = tab;
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -2344,7 +2546,16 @@
     $('netPill').onclick = () => { state.softOffline = false; updateNetUI(); toast(isOffline() ? '目前離線' : '網絡正常'); };
 
     // Translate tab events
-    $('srcLang').onchange = (e) => { state.srcLang = e.target.value; savePrefs(); };
+    $('srcLang').onchange = (e) => {
+      state.srcLang = e.target.value;
+      if (state.srcLang !== 'auto') state.captionLang = state.srcLang;
+      savePrefs();
+      renderCaptionLangChips();
+      if (state.translateSpeechActive) {
+        stopTranslateSpeech(false);
+        $('captionStatus').textContent = `已切換辨識語言為 ${LANGS[effectiveCaptionLang()].short}，再按「💬 系統字幕」即可開始。`;
+      }
+    };
     $('dstLang').onchange = (e) => { state.dstLang = e.target.value; savePrefs(); renderOutput(); renderPhraseList(); };
     $('btnSwap').onclick = () => {
       const oldSrc = state.srcLang, oldDst = state.dstLang;
@@ -2378,6 +2589,7 @@
         state.audioMime = inferAudioMime(f.name, f.type);
         state.audioName = f.name; state.audioSize = f.size;
         $('audioMeta').textContent = `🎧 ${f.name}（${fmtSize(f.size)}）`;
+        setAudioPlayback(f);
         $('audioPreviewBox').classList.remove('hidden');
       };
       r.readAsDataURL(f);
@@ -2388,22 +2600,50 @@
       b.onclick = () => { state.photoScene = b.dataset.scene; updatePhotoSceneUI(); };
     });
 
+    $('btnLiveCaption').onclick = toggleTranslateLiveCaption;
+    $('btnClearCaptionTxt').onclick = () => {
+      if (state.translateSpeechActive) stopTranslateSpeech(true);
+      state.translateSpeechBase = '';
+      $('inputText').value = '';
+      $('captionStatus').textContent = '已清空文字，可重新說話或輸入。';
+    };
+    $('captionLangChips').querySelectorAll('[data-clang]').forEach(b => {
+      b.onclick = () => {
+        state.captionLang = b.dataset.clang;
+        if (state.srcLang !== 'auto') {
+          state.srcLang = b.dataset.clang;
+          $('srcLang').value = state.srcLang;
+        }
+        savePrefs();
+        renderCaptionLangChips();
+        if (state.translateSpeechActive) {
+          stopTranslateSpeech(false);
+          $('captionStatus').textContent = `已切換系統字幕語言為「${LANGS[state.captionLang].short}」，請再按「💬 系統字幕」。`;
+        } else {
+          $('captionStatus').textContent = `系統字幕語言：${LANGS[state.captionLang].short}`;
+        }
+      };
+    });
+
     $('btnRec').onclick = () => {
       unlockTts();
+      if (state.translateSpeechActive) stopTranslateSpeech(true);
       if (state.recTarget === 'translate') { stopRecording(); return; }
       startRecording(
-        'translate', 120,
-        (sec) => { $('btnRec').textContent = `⏹ ${fmtDur(sec)}`; $('btnRec').classList.add('rec'); },
-        (b64, mime, size, dur) => {
-          $('btnRec').textContent = '🎙️ 錄音'; $('btnRec').classList.remove('rec');
+        'translate', 60,
+        (sec) => { $('btnRec').textContent = `⏹ ${fmtDur(sec)} / 01:00`; $('btnRec').classList.add('rec'); },
+        (b64, mime, size, dur, blob) => {
+          $('btnRec').textContent = '🎙️ Gemini 錄音'; $('btnRec').classList.remove('rec');
           if (!b64) return;
           clearMedia(); resetForNewMedia('錄音');
           state.audioBase64 = b64; state.audioMime = mime;
           state.audioName = `原生錄音 (${fmtDur(dur)})`; state.audioSize = size;
           $('audioMeta').textContent = `🎙️ ${state.audioName}（${fmtSize(size)}）`;
+          if (blob) setAudioPlayback(blob);
           $('audioPreviewBox').classList.remove('hidden');
+          if (dur >= 60) toast('已達 60 秒上限自動停止，可先試聽再翻譯');
         },
-        (err) => { $('btnRec').textContent = '🎙️ 錄音'; $('btnRec').classList.remove('rec'); showStatus(err, 'warn'); }
+        (err) => { $('btnRec').textContent = '🎙️ Gemini 錄音'; $('btnRec').classList.remove('rec'); showStatus(err, 'warn'); }
       );
     };
 
@@ -2432,6 +2672,9 @@
     $('btnBig').onclick = () => openBigModal(state.output.trans, state.dstLang, state.output.orig || $('inputText').value.trim(), state.output.note);
     $('btnCopy').onclick = () => { navigator.clipboard?.writeText(state.output.trans); toast('已複製譯文'); };
     $('btnClearAll').onclick = () => {
+      if (state.translateSpeechActive) stopTranslateSpeech(true);
+      state.translateSpeechBase = '';
+      $('captionBar').classList.add('hidden');
       $('inputText').value = ''; clearMedia();
       state.output = { raw:'', orig:'', trans:'', note:'' };
       $('metaSummary').textContent = '—'; showStatus(''); $('fallbackBox').classList.add('hidden');
@@ -2602,16 +2845,46 @@
       renderUsageDashboard();
       toast('已歸零本月用量統計');
     };
+    $('btnTogglePinVis').onclick = () => {
+      const inp = $('setProxyPin');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      $('btnTogglePinVis').textContent = show ? '隱藏' : '顯示';
+    };
     $('btnTestProxy').onclick = async () => {
       const url = $('setProxyUrl').value.trim().replace(/\/+$/, '');
+      const pin = $('setProxyPin').value.trim();
       if (!url) { $('proxyTestMsg').textContent = '請先填代理網址'; return; }
-      $('proxyTestMsg').textContent = '測試中…';
+      $('proxyTestMsg').textContent = '驗證連線與 PIN 中…';
+      const t0 = performance.now();
       try {
-        const res = await fetch(`${url}/health`);
-        const data = await res.json();
-        $('proxyTestMsg').textContent = (data.ok && data.configured) ? '✅ 代理正常 (configured: true)' : '⚠️ 連線成功但機密未設好';
+        const res = await fetch(`${url}/verify`, {
+          method: 'GET',
+          headers: pin ? { 'X-App-Pin': pin } : {}
+        });
+        const ms = Math.round(performance.now() - t0);
+        if (res.status === 404) {
+          // Graceful fallback for older Worker without /verify
+          const hRes = await fetch(`${url}/health`);
+          const hData = await hRes.json();
+          $('proxyTestMsg').textContent = (hData.ok && hData.configured)
+            ? `✅ 代理在線 (${ms}ms)，但 Worker 尚未加 /verify`
+            : '⚠️ 連線成功但機密未設好';
+          return;
+        }
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (res.status === 401) {
+          $('proxyTestMsg').textContent = '❌ PIN 碼錯誤或未填寫 (401)';
+        } else if (res.status === 403) {
+          $('proxyTestMsg').textContent = `❌ 網域未在白名單 (403：${location.origin})`;
+        } else if (res.ok && data.ok) {
+          $('proxyTestMsg').textContent = `✅ 代理與 PIN 驗證通過（${ms}ms · 上限 ${data.maxUploadMB || 22}MB）`;
+        } else {
+          $('proxyTestMsg').textContent = `⚠️ 錯誤 (${res.status})：${data?.error?.message || '請檢查 Worker 設定'}`;
+        }
       } catch {
-        $('proxyTestMsg').textContent = '❌ 無法連線至代理';
+        $('proxyTestMsg').textContent = '❌ 無法連線至代理（請檢查網址或 Worker ALLOWED_ORIGIN）';
       }
     };
     $('btnSaveSettings').onclick = () => {
@@ -2634,9 +2907,25 @@
       try {
         await state.swReg.update();
         if (state.swReg.waiting) showUpdateBanner(state.swReg.waiting);
-        else toast('已經係最新版本（v2.1）');
+        else toast(`已經係最新版本（v${APP_VERSION}）`);
       } catch {
         toast('檢查失敗，請確認網絡連線');
+      }
+    };
+    $('btnForceClearCache').onclick = async () => {
+      toast('正在清除離線快取並重新載入（PIN 與常用句會保留）…');
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        setTimeout(() => window.location.reload(), 350);
+      } catch {
+        toast('清除失敗，請手動重新整理');
       }
     };
 
@@ -2656,6 +2945,7 @@
     updateBadges();
     updateOptsSummary();
     updateSpeedButtons();
+    renderCaptionLangChips();
     renderConvOptionsUI();
     renderOutput();
     renderRecent();
