@@ -434,6 +434,7 @@
           <div class="chips" id="captionLangChips" style="margin-top:6px;">
             <button type="button" class="chip" data-clang="cantonese">廣東話</button>
             <button type="button" class="chip" data-clang="japanese">日文</button>
+            <button type="button" class="chip" data-clang="korean">韓文</button>
             <button type="button" class="chip" data-clang="english">英文</button>
             <button type="button" class="chip" data-clang="mandarin_tw">國語</button>
             <button type="button" class="chip" data-clang="mandarin_cn">普通話</button>
@@ -484,7 +485,7 @@
             <option value="casual">語氣：輕鬆朋友</option>
           </select>
           <div class="chips">
-            <button id="chipPron" class="chip">粵拼／日文讀音</button>
+            <button id="chipPron" class="chip">粵拼／日韓讀音</button>
             <button id="chipCacheFirst" class="chip active">快取優先</button>
             <button id="chipAutoClear" class="chip active">譯後清圖／音訊</button>
           </div>
@@ -569,7 +570,7 @@
         </div>
         <div class="chips">
           <button id="chipAutoSpeak" class="chip active">自動朗讀</button>
-          <button id="chipConvPron" class="chip active">粵拼／日文讀音</button>
+          <button id="chipConvPron" class="chip active">粵拼／日韓讀音</button>
           <button id="chipConvContext" class="chip active">🧠 上下文記憶</button>
           <button id="chipWakeLock" class="chip active">☀️ 防休眠</button>
         </div>
@@ -631,6 +632,7 @@
           <option value="mandarin_cn">→ 普通話</option>
           <option value="english">→ 英文</option>
           <option value="japanese">→ 日文</option>
+          <option value="korean">→ 韓文</option>
         </select>
       </div>
       <div id="cacheTypeChips" class="h-scroll" style="margin-bottom:6px;"></div>
@@ -767,7 +769,7 @@
     <button id="btnSaveSettings" class="btn btn-primary" style="margin-top:6px;">儲存設定</button>
 
     <div class="row-between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);gap:6px;flex-wrap:wrap;">
-      <span class="muted">Web / PWA 版本：v2.2</span>
+      <span class="muted">Web / PWA 版本：v2.3</span>
       <div class="row" style="gap:6px;">
         <button type="button" id="btnCheckUpdate" class="btn btn-sm">🔄 檢查更新</button>
         <button type="button" id="btnForceClearCache" class="btn btn-sm">🧹 清快取更新</button>
@@ -808,6 +810,14 @@
       <input id="cpJaR" type="text" placeholder="Romaji / 假名" />
     </div>
     <div class="field">
+      <label>韓文（選填）</label>
+      <input id="cpKo" type="text" placeholder="한국어 번역" />
+    </div>
+    <div class="field">
+      <label>韓文羅馬拼音（選填）</label>
+      <input id="cpKoR" type="text" placeholder="Korean Romanization" />
+    </div>
+    <div class="field">
       <label>搜尋關鍵字標籤（選填，用空格分隔）</label>
       <input id="cpTags" type="text" placeholder="例：酒店 地址 奈良" />
     </div>
@@ -838,7 +848,7 @@
   'use strict';
 
   // ===== 1. DATA & CONSTANTS =====
-  const APP_VERSION = '2.2';
+  const APP_VERSION = '2.3';
   const DEFAULT_PROXY_URL = 'https://cantonese-translator-proxy.sakurasiu.workers.dev';
   const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
   const DEFAULT_MEDIA_MODEL = 'gemini-3.8-flash';
@@ -870,9 +880,10 @@
     mandarin_tw: { code:'mandarin_tw', label:'國語（繁體）', short:'國語', prompt:'自然台灣國語口語（繁體中文、貼合台灣日常用語與表達）', locale:'zh-TW', gt:'zh-TW', ph:'翻譯結果會顯示在這裡', hint:'輸入或說國語…', mic:'說話', stop:'停', pron:false },
     mandarin_cn: { code:'mandarin_cn', label:'普通話（簡體）', short:'普通話', prompt:'自然中國內地普通話口語（簡體中文、貼合內地日常用語與表達）', locale:'zh-CN', gt:'zh-CN', ph:'翻译结果会显示在这里', hint:'输入或说普通话…', mic:'说话', stop:'停', pron:false },
     english:     { code:'english', label:'英文', short:'英文', prompt:'自然英文 (English)', locale:'en-US', gt:'en', ph:'Translation will appear here', hint:'Type or speak in English…', mic:'Speak', stop:'Stop', pron:false },
-    japanese:    { code:'japanese', label:'日文', short:'日文', prompt:'自然日文 (日本語)', locale:'ja-JP', gt:'ja', ph:'ここに翻訳が表示されます', hint:'日本語を入力、または話す…', mic:'話す', stop:'停止', pron:true }
+    japanese:    { code:'japanese', label:'日文', short:'日文', prompt:'自然日文 (日本語)', locale:'ja-JP', gt:'ja', ph:'ここに翻訳が表示されます', hint:'日本語を入力、または話す…', mic:'話す', stop:'停止', pron:true },
+    korean:      { code:'korean', label:'韓文', short:'韓文', prompt:'自然韓文 (한국어)', locale:'ko-KR', gt:'ko', ph:'여기에 번역이 표시됩니다', hint:'한국어를 입력하거나 말하세요…', mic:'말하기', stop:'중지', pron:true }
   };
-  const TARGET_KEYS = ['cantonese', 'mandarin_tw', 'mandarin_cn', 'english', 'japanese'];
+  const TARGET_KEYS = ['cantonese', 'mandarin_tw', 'mandarin_cn', 'english', 'japanese', 'korean'];
   const TONES = {
     natural: { label:'自然', rule:'自然流暢，貼合日常溝通。' },
     polite:  { label:'禮貌', rule:'禮貌、得體，適合職場或對陌生人使用。' },
@@ -1135,12 +1146,23 @@
     if (code === 'cantonese') return '廣東話要求：請自然使用香港慣用口語字（唔、係、喺、嘅、啲、咁、咗、緊、畀、睇）及地道香港表達。';
     if (code === 'mandarin_tw') return '國語要求：請使用自然台灣口語與繁體中文（如：捷運、計程車、哪裡、怎麼樣）；切勿附加漢語拼音。';
     if (code === 'mandarin_cn') return '普通話要求：請使用自然中國內地口語與簡體中文（如：地铁、出租车、哪里、怎么样）；切勿附加汉语拼音。';
+    if (code === 'korean') return '韓文要求：請使用自然地道韓國口語（預設使用禮貌敬語 해요체，除非語氣指定輕鬆朋友則可用半語）。';
     return '';
+  }
+
+  function pronGuideFor(dstLang, brief = false) {
+    const suffix = brief ? '，簡短清晰' : '';
+    if (dstLang === 'japanese') return `（日文平假名／羅馬音${suffix}）`;
+    if (dstLang === 'korean') return `（韓文羅馬拼音 Romanization${suffix}）`;
+    return `（廣東話粵拼 Jyutping${suffix}）`;
   }
 
   function placeNameHint(langA, langB) {
     if (langA === 'japanese' || langB === 'japanese') {
       return '地名辨識提醒：對話或語音好可能涉及日本地名、鐵路車站、景點或餐廳（例如奈良、京都、大阪、新宿、鎌倉、札幌等）；聽到廣東話口語發音時，請按旅遊語境準確辨識，切勿將日本地名強行誤聽成香港或中國地名（例如九龍、羅湖）。';
+    }
+    if (langA === 'korean' || langB === 'korean') {
+      return '地名辨識提醒：對話或語音好可能涉及韓國地名、地鐵站、景點或餐廳（例如首爾、明洞、弘大、江南、釜山、濟州、仁川等）；聽到廣東話口語發音時，請按旅遊語境準確辨識，切勿誤聽成香港或中國地名。';
     }
     if (langA === 'english' || langB === 'english') {
       return '地名辨識提醒：若涉及海外地名、車站或景點，請按實際語境準確辨識，切勿強行猜成香港本地地名。';
@@ -1150,6 +1172,7 @@
 
   function phraseTextFor(p, langCode) {
     if (langCode === 'japanese') return [p.ja || p.en || p.yue, p.jaR || ''];
+    if (langCode === 'korean') return [p.ko || p.en || p.yue, p.koR || ''];
     if (langCode === 'cantonese') return [p.yue || p.zh || p.en, ''];
     if (langCode === 'mandarin_tw' || langCode === 'mandarin_cn') return [p.zh || p.yue || p.en, ''];
     return [p.en || p.yue || p.ja, ''];
@@ -1385,11 +1408,11 @@
     for (const p of list) {
       if (catId !== 'all' && p.cat !== catId) continue;
       if (!toks.length) { out.push([p, p.isCustom ? 5 : 1]); continue; }
-      const hay = norm(`${p.yue} ${p.zh} ${p.en} ${p.ja} ${p.jaR} ${p.tags}`);
+      const hay = norm(`${p.yue} ${p.zh} ${p.en} ${p.ja} ${p.jaR} ${p.ko || ''} ${p.koR || ''} ${p.tags}`);
       if (!toks.every(t => hay.includes(t))) continue;
       let sc = p.isCustom ? 8 : 0;
       if (norm(p.yue).includes(fullQ) || norm(p.zh).includes(fullQ)) sc += 20;
-      if (norm(p.en).includes(fullQ) || norm(p.ja).includes(fullQ)) sc += 15;
+      if (norm(p.en).includes(fullQ) || norm(p.ja).includes(fullQ) || norm(p.ko).includes(fullQ)) sc += 15;
       if (norm(p.tags).includes(fullQ)) sc += 10;
       out.push([p, sc]);
     }
@@ -1805,7 +1828,7 @@
     }
 
     const promptLines = [
-      '你是一位精通香港廣東話、台灣國語、內地普通話、英文及日文的專業翻譯。',
+      '你是一位精通香港廣東話、台灣國語、內地普通話、英文、日文及韓文的專業翻譯。',
       `來源語言：${LANGS[state.srcLang].prompt}`,
       `目標語言：${LANGS[state.dstLang].prompt}`,
       `語氣：${TONES[state.tone].rule}`,
@@ -1824,10 +1847,10 @@
       if (text) promptLines.push(`補充指示：${text}`);
       promptLines.push('輸出格式（直接跟標籤輸出，唔好加多餘開場白或 Markdown 星號）：\n【原文】\n（準確轉寫重點原文；中英夾雜如實保留英文）\n\n【翻譯】\n（目標語言翻譯；條目或餐牌請保持清晰分行）');
       if (wantPron) {
-        promptLines.push(state.dstLang === 'japanese' ? '\n【讀音】\n（日文平假名／羅馬音，簡短清晰）' : '\n【讀音】\n（廣東話粵拼 Jyutping，簡短清晰）');
+        promptLines.push(`\n【讀音】\n${pronGuideFor(state.dstLang, true)}`);
       }
     } else if (wantPron) {
-      promptLines.push(`輸出格式（唔好加多餘開場白或 Markdown 星號）：\n【翻譯】\n（翻譯結果）\n\n【讀音】\n${state.dstLang === 'japanese' ? '（日文平假名／羅馬音）' : '（廣東話粵拼 Jyutping）'}`);
+      promptLines.push(`輸出格式（唔好加多餘開場白或 Markdown 星號）：\n【翻譯】\n（翻譯結果）\n\n【讀音】\n${pronGuideFor(state.dstLang, false)}`);
       promptLines.push(`\n原文：\n${text}`);
     } else {
       promptLines.push('輸出規則：直接輸出翻譯結果，不要解釋、不要加引號或多餘前言。');
@@ -2051,7 +2074,7 @@
       const parts = [];
       if (hasAud) parts.push({ inlineData: { mimeType: audioMime || 'audio/mp4', data: audioBase64 } });
       const lines = [
-        '你是一位面對面即時口譯員，精通香港廣東話、台灣國語、內地普通話、英文及日文。',
+        '你是一位面對面即時口譯員，精通香港廣東話、台灣國語、內地普通話、英文、日文及韓文。',
         `說話者語言：${LANGS[srcLang].prompt}`,
         `目標語言：${LANGS[dstLang].prompt}`,
         '要求：自然口語、簡潔順口。嚴格禁止為國語或普通話加上任何漢語拼音。'
@@ -2070,7 +2093,7 @@
 
       lines.push(hasAud ? '請準確轉寫最新一段錄音內容並翻譯成目標語言。' : `最新一句說話原文：\n${clean}`);
       lines.push('輸出格式（嚴格跟以下標籤，唔好加多餘前言或星號）：\n【原文】\n（說話原文）\n【翻譯】\n（目標語言翻譯）');
-      if (wantPron) lines.push(dstLang === 'japanese' ? '【讀音】\n（日文平假名／羅馬音）' : '【讀音】\n（廣東話粵拼 Jyutping）');
+      if (wantPron) lines.push(`【讀音】\n${pronGuideFor(dstLang, false)}`);
       parts.push({ text: lines.join('\n') });
 
       const res = await callGemini(parts, hasAud, hasAud);
@@ -2188,6 +2211,8 @@
     $('cpEn').value = editItem ? (editItem.en || '') : '';
     $('cpJa').value = editItem ? (editItem.ja || '') : '';
     $('cpJaR').value = editItem ? (editItem.jaR || '') : '';
+    $('cpKo').value = editItem ? (editItem.ko || '') : '';
+    $('cpKoR').value = editItem ? (editItem.koR || '') : '';
     $('cpTags').value = editItem ? (editItem.tags || '') : '';
     $('phraseModal').classList.add('show');
   }
@@ -2200,8 +2225,8 @@
     btn.disabled = true; btn.textContent = '補齊中…';
     try {
       const prompt = [
-        '請將以下廣東話常用句翻譯成自然書面中文（繁體）、英文、日文及日文羅馬音，只輸出純 JSON（唔好加 Markdown 代碼塊或額外文字）：',
-        '{"zh":"...","en":"...","ja":"...","jaR":"..."}',
+        '請將以下廣東話常用句翻譯成自然書面中文（繁體）、英文、日文（含羅馬音）及韓文（含羅馬拼音），只輸出純 JSON（唔好加 Markdown 代碼塊或額外文字）：',
+        '{"zh":"...","en":"...","ja":"...","jaR":"...","ko":"...","koR":"..."}',
         `廣東話：${yue}`
       ].join('\n');
       const res = await callGemini([{ text: prompt }], false, false);
@@ -2211,6 +2236,8 @@
       if (obj.en && !$('cpEn').value.trim()) $('cpEn').value = obj.en;
       if (obj.ja && !$('cpJa').value.trim()) $('cpJa').value = obj.ja;
       if (obj.jaR && !$('cpJaR').value.trim()) $('cpJaR').value = obj.jaR;
+      if (obj.ko && !$('cpKo').value.trim()) $('cpKo').value = obj.ko;
+      if (obj.koR && !$('cpKoR').value.trim()) $('cpKoR').value = obj.koR;
       toast('已用 AI 自動補齊');
     } catch (e) {
       toast(`補齊失敗：${e.message}`);
@@ -2245,9 +2272,14 @@
           <div><span class="lang-tag">JA</span>${escHtml(p.ja)}</div>
           ${p.jaR ? `<div class="muted" style="font-size:11px;margin-top:2px;">${escHtml(p.jaR)}</div>` : ''}
         </div>` : ''}
+        ${p.ko ? `<div class="lang-box ${state.dstLang==='korean'?'hl':''}">
+          <div><span class="lang-tag">KO</span>${escHtml(p.ko)}</div>
+          ${p.koR ? `<div class="muted" style="font-size:11px;margin-top:2px;">${escHtml(p.koR)}</div>` : ''}
+        </div>` : ''}
         <div class="chips" style="margin-top:8px;">
           ${p.en ? `<button class="btn btn-sm" data-p-en="${idx}">🔊 EN</button>` : ''}
           ${p.ja ? `<button class="btn btn-sm" data-p-ja="${idx}">🔊 JA</button>` : ''}
+          ${p.ko ? `<button class="btn btn-sm" data-p-ko="${idx}">🔊 KO</button>` : ''}
           <button class="btn btn-sm" data-p-big="${idx}">🖥️ 大字</button>
           <button class="btn btn-sm" data-p-cp="${idx}">📋 複製</button>
         </div>
@@ -2255,6 +2287,7 @@
     }).join('');
     box.querySelectorAll('[data-p-en]').forEach(b => b.onclick = () => { unlockTts(); speakText(list[b.dataset.pEn].en, 'english'); });
     box.querySelectorAll('[data-p-ja]').forEach(b => b.onclick = () => { unlockTts(); speakText(list[b.dataset.pJa].ja, 'japanese'); });
+    box.querySelectorAll('[data-p-ko]').forEach(b => b.onclick = () => { unlockTts(); speakText(list[b.dataset.pKo].ko, 'korean'); });
     box.querySelectorAll('[data-p-big]').forEach(b => b.onclick = () => {
       const p = list[b.dataset.pBig];
       const [txt, rom] = phraseTextFor(p, state.dstLang);
@@ -2752,6 +2785,8 @@
         en: $('cpEn').value.trim(),
         ja: $('cpJa').value.trim(),
         jaR: $('cpJaR').value.trim(),
+        ko: $('cpKo').value.trim(),
+        koR: $('cpKoR').value.trim(),
         tags: $('cpTags').value.trim()
       };
       if (state.editingPhraseId) {
