@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cantonese-translator-v2.3';
+const CACHE_NAME = 'cantonese-translator-v2.4';
 const APP_ASSETS = [
   './',
   './index.html',
